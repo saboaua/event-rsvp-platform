@@ -2,6 +2,13 @@
 
 A multi-event RSVP and guest-management platform for birthdays, weddings, corporate events, conferences, sports and cultural events, and fundraisers.
 
+## What works now
+- Organizer accounts: sign up, email confirmation, log in, log out
+- Dashboard listing your events (owned and team events)
+- Create events (as a draft or published), edit, publish/unpublish, archive
+- Event times entered in the event's own time zone
+- Shareable public event page (`/e/<slug>`) with a downloadable QR code
+
 ## Included in this starter
 - Next.js App Router + TypeScript
 - Responsive landing page for the product
@@ -30,7 +37,8 @@ Open http://localhost:3000.
 2. Open SQL Editor in the Supabase dashboard.
 3. Run `supabase/schema.sql`.
 4. Copy the project URL and anon key into `.env.local`.
-5. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
+5. In **Authentication → URL Configuration**, set **Site URL** to your app's address (e.g. `http://localhost:3000` or your Vercel URL) and add `<your-site>/auth/callback` to **Redirect URLs**, so the sign-up confirmation email returns to the app.
+6. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
 
 `schema.sql` is written for a fresh project; run it once. It creates a profile for every new auth user automatically, and team roles work like this:
 
@@ -53,8 +61,6 @@ Published events are readable by anyone (for the public RSVP page); guest data n
 8. Archive events instead of permanently deleting operational history.
 
 ## Planned milestones
-- Organizer authentication and workspace
-- Event creation/editing and public event pages
 - Guest RSVP and plus-one participant flow
 - Confirmation emails/WhatsApp sharing
 - Individual attendee QR tickets and scanner

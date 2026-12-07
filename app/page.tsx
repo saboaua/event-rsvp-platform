@@ -26,7 +26,10 @@ export default function Home() {
           <a href="#features" className="transition hover:text-ink">Features</a>
           <a href="#how-it-works" className="transition hover:text-ink">How it works</a>
         </nav>
-        <Link href="#get-started" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700">Get started</Link>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-white">Log in</Link>
+          <Link href="/signup" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700">Get started</Link>
+        </div>
       </header>
 
       <section className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 pb-24 pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-32 lg:pt-24">
@@ -41,7 +44,7 @@ export default function Home() {
             Create an event, share one QR code, and bring RSVPs, guest lists, and event-day check-in together in one simple place.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="#get-started" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-brand-700">Start planning <ArrowRight size={17} /></Link>
+            <Link href="/signup" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-brand-700">Start planning <ArrowRight size={17} /></Link>
             <a href="#features" className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:border-slate-300">Explore features</a>
           </div>
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
@@ -106,7 +109,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl rounded-[2rem] bg-ink px-7 py-14 text-center text-white sm:px-12">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Make every event easier to manage.</h2>
           <p className="mx-auto mt-4 max-w-xl leading-7 text-slate-300">A single place for invitations, RSVPs, guest lists, and event-day attendance.</p>
-          <p className="mt-8 text-sm font-medium text-blue-200">Gather · Event RSVP Platform</p>
+          <Link href="/signup" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-blue-50">Create your free account <ArrowRight size={17} /></Link>
         </div>
       </section>
       <footer className="border-t border-slate-200 px-6 py-7 text-center text-xs text-muted">© {new Date().getFullYear()} Gather. Event management, made simpler.</footer>

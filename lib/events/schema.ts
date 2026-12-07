@@ -1,0 +1,214 @@
+import { z } from "zod";
+import { isValidTimeZone, zonedLocalToUtc } from "./datetime";
+
+export const EVENT_CATEGORIES = [
+  { value: "birthday", label: "Birthday" },
+  { value: "wedding", label: "Wedding" },
+  { value: "private_party", label: "Private party" },
+  { value: "corporate", label: "Corporate event" },
+  { value: "conference", label: "Conference" },
+  { value: "sports", label: "Sports event" },
+  { value: "cultural", label: "Cultural event" },
+  { value: "fundraiser", label: "Fundraiser" },
+  { value: "other", label: "Other" },
+] as const;
+
+export function categoryLabel(value: string | null | undefined) {
+  return EVENT_CATEGORIES.find((c) => c.value === value)?.label ?? null;
+}
+
+export type EventStatus = "draft" | "published" | "archived";
+
+export type EventRow = {
+  id: string;
+  owner_id: string;
+  title: string;
+  slug: string;
+  category: string | null;
+  description: string | null;
+  image_url: string | null;
+  starts_at: string;
+  ends_at: string | null;
+  timezone: string;
+  venue_name: string | null;
+  venue_address: string | null;
+  rsvp_deadline: string | null;
+  capacity: number | null;
+  max_plus_ones: number;
+  allow_plus_ones: boolean;
+  allow_guest_edits: boolean;
+  status: EventStatus;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Raw text values from the form, echoed back so the form keeps what the user typed. */
+export type EventFormValues = {
+  title: string;
+  category: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+  timezone: string;
+  venue_name: string;
+  venue_address: string;
+  rsvp_deadline: string;
+  capacity: string;
+  allow_plus_ones: boolean;
+  max_plus_ones: string;
+  allow_guest_edits: boolean;
+};
+
+export type EventFieldErrors = Partial<Record<keyof EventFormValues, string>>;
+
+export type EventFormState = {
+  error?: string;
+  fieldErrors?: EventFieldErrors;
+  values?: EventFormValues;
+};
+
+export const MAX_PLUS_ONES_LIMIT = 10;
+
+export function readEventForm(formData: FormData): EventFormValues {
+  const s = (k: string) => String(formData.get(k) ?? "").trim();
+  return {
+    title: s("title"),
+    category: s("category"),
+    description: s("description"),
+    starts_at: s("starts_at"),
+    ends_at: s("ends_at"),
+    timezone: s("timezone"),
+    venue_name: s("venue_name"),
+    venue_address: s("venue_address"),
+    rsvp_deadline: s("rsvp_deadline"),
+    capacity: s("capacity"),
+    allow_plus_ones: formData.get("allow_plus_ones") === "on",
+    max_plus_ones: s("max_plus_ones"),
+    allow_guest_edits: formData.get("allow_guest_edits") === "on",
+  };
+}
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .max(max, `Use at most ${max} characters.`)
+    .transform((v) => (v === "" ? null : v));
+
+const baseSchema = z.object({
+  title: z.string().min(1, "Give your event a name.").max(120, "Use at most 120 characters."),
+  category: z
+    .string()
+    .refine((v) => v === "" || EVENT_CATEGORIES.some((c) => c.value === v), "Choose a category.")
+    .transform((v) => (v === "" ? null : v)),
+  description: optionalText(5000),
+  timezone: z.string().refine(isValidTimeZone, "Choose a valid time zone."),
+  starts_at: z.string().min(1, "Choose when the event starts."),
+  ends_at: z.string(),
+  rsvp_deadline: z.string(),
+  venue_name: optionalText(200),
+  venue_address: optionalText(500),
+  capacity: z
+    .string()
+    .refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 100000), "Enter a number from 1 to 100,000, or leave empty for no limit.")
+    .transform((v) => (v === "" ? null : Number(v))),
+  allow_plus_ones: z.boolean(),
+  max_plus_ones: z.string(),
+  allow_guest_edits: z.boolean(),
+});
+
+export type EventInput = {
+  title: string;
+  category: string | null;
+  description: string | null;
+  timezone: string;
+  starts_at: string;
+  ends_at: string | null;
+  rsvp_deadline: string | null;
+  venue_name: string | null;
+  venue_address: string | null;
+  capacity: number | null;
+  allow_plus_ones: boolean;
+  max_plus_ones: number;
+  allow_guest_edits: boolean;
+};
+
+export function validateEvent(values: EventFormValues):
+  | { ok: true; data: EventInput }
+  | { ok: false; fieldErrors: EventFieldErrors } {
+  const fieldErrors: EventFieldErrors = {};
+  const parsed = baseSchema.safeParse(values);
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] as keyof EventFormValues;
+      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+    }
+  }
+
+  const tz = isValidTimeZone(values.timezone) ? values.timezone : "UTC";
+  const toUtc = (local: string, key: keyof EventFormValues, required = false) => {
+    if (local === "") {
+      if (required && !fieldErrors[key]) fieldErrors[key] = "Choose a date and time.";
+      return null;
+    }
+    const d = zonedLocalToUtc(local, tz);
+    if (!d && !fieldErrors[key]) fieldErrors[key] = "Enter a valid date and time.";
+    return d;
+  };
+
+  const startsAt = toUtc(values.starts_at, "starts_at", true);
+  const endsAt = toUtc(values.ends_at, "ends_at");
+  const deadline = toUtc(values.rsvp_deadline, "rsvp_deadline");
+
+  if (startsAt && endsAt && endsAt < startsAt) fieldErrors.ends_at = "The end must be after the start.";
+  if (startsAt && deadline && deadline > startsAt) fieldErrors.rsvp_deadline = "The RSVP deadline must be before the event starts.";
+
+  let maxPlusOnes = 0;
+  if (values.allow_plus_ones) {
+    const n = Number(values.max_plus_ones);
+    if (!/^\d+$/.test(values.max_plus_ones) || n < 1 || n > MAX_PLUS_ONES_LIMIT) {
+      fieldErrors.max_plus_ones = `Enter a number from 1 to ${MAX_PLUS_ONES_LIMIT}.`;
+    } else {
+      maxPlusOnes = n;
+    }
+  }
+
+  if (!parsed.success || Object.keys(fieldErrors).length > 0 || !startsAt) {
+    return { ok: false, fieldErrors };
+  }
+
+  const d = parsed.data;
+  return {
+    ok: true,
+    data: {
+      title: d.title,
+      category: d.category,
+      description: d.description,
+      timezone: d.timezone,
+      starts_at: startsAt.toISOString(),
+      ends_at: endsAt ? endsAt.toISOString() : null,
+      rsvp_deadline: deadline ? deadline.toISOString() : null,
+      venue_name: d.venue_name,
+      venue_address: d.venue_address,
+      capacity: d.capacity,
+      allow_plus_ones: d.allow_plus_ones,
+      max_plus_ones: maxPlusOnes,
+      allow_guest_edits: d.allow_guest_edits,
+    },
+  };
+}
+
+/** "Ana & Luis' Wedding!" → "ana-luis-wedding-k3f9xq" (matches the slug check in schema.sql). */
+export function makeSlug(title: string) {
+  const base = title
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48)
+    .replace(/-+$/g, "");
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  const suffix = Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+  return `${base || "event"}-${suffix}`;
+}
