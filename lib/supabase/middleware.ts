@@ -25,7 +25,19 @@ function redirectToLogin(request: NextRequest) {
  * When Supabase is not configured the public pages still work.
  */
 export async function updateSession(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
+
+  // Supabase sends people back with ?error_code=... when an email link is expired or already
+  // used (it often lands on "/"). Show a clear message on the log-in page instead.
+  const authError = searchParams.get("error_code");
+  if (authError && pathname !== "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+    url.searchParams.set("error", authError === "otp_expired" ? "link_expired" : "confirm_failed");
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   if (!hasSupabaseEnv()) {
