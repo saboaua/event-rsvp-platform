@@ -32,6 +32,16 @@ Open http://localhost:3000.
 4. Copy the project URL and anon key into `.env.local`.
 5. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
 
+`schema.sql` is written for a fresh project; run it once. It creates a profile for every new auth user automatically, and team roles work like this:
+
+| Role | Event settings | Guests & plus-ones | Check-in | Team |
+|------|----------------|--------------------|----------|------|
+| Owner | edit | view / edit | scan / undo | manage |
+| Admin | edit | view / edit | scan / undo | view |
+| Check-in staff | view | view only | scan | view |
+
+Published events are readable by anyone (for the public RSVP page); guest data never is.
+
 ## Product rules
 1. The public event QR code opens the RSVP page; it is not an admission ticket.
 2. Each attendee gets an individual ticket QR code with an unpredictable token.
