@@ -1,10 +1,9 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { CookieToSet } from "./cookies";
 import { getSupabaseEnv, hasSupabaseEnv } from "./env";
 
-type CookieToSet = { name: string; value: string; options: CookieOptions };
-
-const PROTECTED_PREFIXES = ["/dashboard"];
+const PROTECTED_PREFIXES = ["/dashboard", "/welcome"];
 const AUTH_PAGES = ["/login", "/signup"];
 
 function isProtected(pathname: string) {

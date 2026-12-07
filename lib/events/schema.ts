@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValidTimeZone, zonedLocalToUtc } from "./datetime";
+import { firstFieldErrors } from "@/lib/validation";
 
 export const EVENT_CATEGORIES = [
   { value: "birthday", label: "Birthday" },
@@ -138,12 +139,7 @@ export function validateEvent(values: EventFormValues):
   const fieldErrors: EventFieldErrors = {};
   const parsed = baseSchema.safeParse(values);
 
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const key = issue.path[0] as keyof EventFormValues;
-      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
-    }
-  }
+  if (!parsed.success) Object.assign(fieldErrors, firstFieldErrors<keyof EventFormValues>(parsed.error));
 
   const tz = isValidTimeZone(values.timezone) ? values.timezone : "UTC";
   const toUtc = (local: string, key: keyof EventFormValues, required = false) => {

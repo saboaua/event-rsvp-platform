@@ -40,7 +40,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         <ArrowLeft size={16} /> Back to event
       </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink">Edit event</h1>
-      <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8 sm:pb-0">
+      <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:mt-8 sm:p-8 sm:pb-0">
         <EventForm
           mode="edit"
           action={updateEvent.bind(null, e.id)}

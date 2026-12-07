@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Archive, ArrowLeft, CalendarDays, Clock, Download, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
 import { setEventStatus } from "../actions";
-import { Alert, SubmitButton } from "@/components/ui";
+import { Alert, buttonClass } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 import { CopyButton } from "@/components/copy-button";
 import { StatusBadge } from "@/components/status-badge";
 import { requireUser } from "@/lib/auth";
@@ -81,7 +82,7 @@ export default async function EventPage({
           <div className="flex flex-wrap gap-2.5">
             <Link
               href={`/dashboard/events/${event.id}/edit`}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-slate-300"
+              className={buttonClass("secondary")}
             >
               <Pencil size={15} /> Edit
             </Link>
@@ -199,7 +200,7 @@ export default async function EventPage({
                 <a
                   href={qrDataUrl}
                   download={`${event.slug}-qr.png`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-slate-300"
+                  className={buttonClass("secondary", "sm")}
                 >
                   <Download size={15} /> QR code
                 </a>
@@ -207,7 +208,7 @@ export default async function EventPage({
                   href={`/e/${event.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-slate-300"
+                  className={buttonClass("secondary", "sm")}
                 >
                   <ExternalLink size={15} /> View page
                 </a>

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { getSiteUrl, safeNextPath } from "@/lib/site-url";
+import { firstFieldErrors } from "@/lib/validation";
 
 export type AuthState = {
   error?: string;
@@ -30,15 +31,6 @@ const logInSchema = z.object({
   password: z.string().min(1, "Enter your password."),
 });
 
-function firstErrors<T extends string>(error: z.ZodError) {
-  const out: Partial<Record<T, string>> = {};
-  for (const issue of error.issues) {
-    const key = issue.path[0] as T;
-    if (!out[key]) out[key] = issue.message;
-  }
-  return out;
-}
-
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const raw = {
     fullName: String(formData.get("fullName") ?? ""),
@@ -50,7 +42,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (!hasSupabaseEnv()) return { error: NOT_CONFIGURED, values };
 
   const parsed = signUpSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: firstErrors(parsed.error), values };
+  if (!parsed.success) return { fieldErrors: firstFieldErrors<"fullName" | "email" | "password">(parsed.error), values };
 
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
@@ -59,7 +51,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${siteUrl}/auth/callback?next=/dashboard`,
+      emailRedirectTo: `${siteUrl}/auth/callback?next=/welcome`,
     },
   });
 
@@ -71,7 +63,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   // Email confirmation turned off in Supabase: the user is signed in right away.
-  if (data.session) redirect("/dashboard");
+  if (data.session) redirect("/welcome");
 
   // Supabase hides whether an email is already taken when confirmation is on;
   // an existing user comes back with no identities.
@@ -96,7 +88,7 @@ export async function logIn(_prev: AuthState, formData: FormData): Promise<AuthS
   if (!hasSupabaseEnv()) return { error: NOT_CONFIGURED, values };
 
   const parsed = logInSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: firstErrors(parsed.error), values };
+  if (!parsed.success) return { fieldErrors: firstFieldErrors<"fullName" | "email" | "password">(parsed.error), values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);

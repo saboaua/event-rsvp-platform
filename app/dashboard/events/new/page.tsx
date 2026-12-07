@@ -34,7 +34,7 @@ export default function NewEventPage() {
       <p className="mt-1.5 text-sm text-muted">
         Save it as a draft to finish later, or publish it to get a shareable link and QR code.
       </p>
-      <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8 sm:pb-0">
+      <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:mt-8 sm:p-8 sm:pb-0">
         <EventForm mode="create" action={createEvent} initial={empty} timeZones={getTimeZones()} cancelHref="/dashboard" />
       </div>
     </div>

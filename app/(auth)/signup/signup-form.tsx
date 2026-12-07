@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { signUp, type AuthState } from "../actions";
-import { Alert, Field, SubmitButton, inputClass } from "@/components/ui";
+import { Alert, Field, inputClass } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 export function SignUpForm() {
   const [state, action] = useActionState<AuthState, FormData>(signUp, {});

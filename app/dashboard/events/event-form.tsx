@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
-import { Alert, Field, SubmitButton, inputClass } from "@/components/ui";
+import { Alert, Field, inputClass } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 import {
   EVENT_CATEGORIES,
   MAX_PLUS_ONES_LIMIT,
@@ -232,7 +233,7 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref }: Prop
         </label>
       </Section>
 
-      <div className="sticky bottom-0 -mx-6 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-6 py-4 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:justify-end sm:rounded-b-2xl sm:px-0">
+      <div className="sticky bottom-0 -mx-5 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-5 pb-[calc(1rem+var(--safe-bottom))] pt-4 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:justify-end sm:rounded-b-2xl sm:px-0 sm:pb-4">
         <Link href={cancelHref} className="text-center text-sm font-semibold text-muted hover:text-ink sm:mr-auto">
           Cancel
         </Link>

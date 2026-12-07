@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { logIn, type AuthState } from "../actions";
-import { Alert, Field, SubmitButton, inputClass } from "@/components/ui";
+import { Alert, Field, inputClass } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 export function LogInForm({ next, notice }: { next: string; notice?: string }) {
   const [state, action] = useActionState<AuthState, FormData>(logIn, {});

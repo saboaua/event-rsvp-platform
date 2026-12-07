@@ -9,8 +9,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const missing = missingSupabaseEnv();
 
   return (
-    <main className="flex min-h-screen flex-col bg-canvas">
-      <header className="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
+    <main className="flex min-h-dvh flex-col bg-canvas pb-[var(--safe-bottom)]">
+      <header className="mx-auto w-full max-w-7xl px-6 pb-6 pt-[calc(1.5rem+var(--safe-top))] lg:px-8">
         <Logo />
       </header>
       <div className="flex flex-1 items-start justify-center px-6 pb-16 pt-6 sm:pt-12">
@@ -24,7 +24,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </span>
             </div>
           )}
-          <div className="rounded-[1.75rem] border border-white bg-white p-7 shadow-soft sm:p-9">{children}</div>
+          <div className="rounded-[1.75rem] border border-white bg-white p-6 shadow-soft sm:p-9">{children}</div>
         </div>
       </div>
     </main>

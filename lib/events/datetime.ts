@@ -68,7 +68,7 @@ export function formatEventDate(iso: string, timeZone: string) {
   }).format(new Date(iso));
 }
 
-export function formatEventTime(iso: string, timeZone: string) {
+function formatEventTime(iso: string, timeZone: string) {
   return new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "numeric",

@@ -59,11 +59,11 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
     : null;
 
   return (
-    <main className="min-h-screen bg-canvas">
-      <header className="mx-auto max-w-3xl px-6 py-6">
+    <main className="min-h-dvh bg-canvas pb-[var(--safe-bottom)]">
+      <header className="mx-auto max-w-3xl px-6 pb-6 pt-[calc(1.5rem+var(--safe-top))]">
         <Logo />
       </header>
-      <div className="mx-auto max-w-3xl px-6 pb-20">
+      <div className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
         <article className="overflow-hidden rounded-[1.75rem] border border-white bg-white shadow-soft">
           <div className="bg-gradient-to-br from-brand-600 to-indigo-600 px-7 py-10 text-white sm:px-10 sm:py-14">
             {categoryLabel(event.category) && (
