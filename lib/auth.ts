@@ -42,7 +42,7 @@ export function isMissingSchema(error: { code?: string; message: string } | null
 /** Turns common Supabase/Postgres errors into a message an organizer can act on. */
 export function describeDbError(error: { code?: string; message: string }) {
   if (isMissingSchema(error)) {
-    return "The database is not set up yet. Run supabase/schema.sql in the Supabase SQL Editor, then try again.";
+    return "The database is missing an update. In the Supabase SQL Editor, run supabase/schema.sql and then each file in supabase/migrations/ in order, then try again.";
   }
   if (error.code === "23503") {
     return "Your account profile is missing. Run supabase/schema.sql (it creates profiles for existing users), then try again.";

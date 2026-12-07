@@ -22,6 +22,7 @@ const empty: EventFormValues = {
   allow_plus_ones: false,
   max_plus_ones: "1",
   allow_guest_edits: true,
+  require_ticket: false,
 };
 
 export default function NewEventPage() {

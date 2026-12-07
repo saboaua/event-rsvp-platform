@@ -32,6 +32,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     allow_plus_ones: e.allow_plus_ones,
     max_plus_ones: String(e.max_plus_ones || 1),
     allow_guest_edits: e.allow_guest_edits,
+    require_ticket: e.require_ticket ?? false,
   };
 
   return (

@@ -38,6 +38,7 @@ export type EventRow = {
   max_plus_ones: number;
   allow_plus_ones: boolean;
   allow_guest_edits: boolean;
+  require_ticket: boolean;
   status: EventStatus;
   created_at: string;
   updated_at: string;
@@ -58,6 +59,7 @@ export type EventFormValues = {
   allow_plus_ones: boolean;
   max_plus_ones: string;
   allow_guest_edits: boolean;
+  require_ticket: boolean;
 };
 
 export type EventFieldErrors = Partial<Record<keyof EventFormValues, string>>;
@@ -86,6 +88,7 @@ export function readEventForm(formData: FormData): EventFormValues {
     allow_plus_ones: formData.get("allow_plus_ones") === "on",
     max_plus_ones: s("max_plus_ones"),
     allow_guest_edits: formData.get("allow_guest_edits") === "on",
+    require_ticket: formData.get("require_ticket") === "on",
   };
 }
 
@@ -115,6 +118,7 @@ const baseSchema = z.object({
   allow_plus_ones: z.boolean(),
   max_plus_ones: z.string(),
   allow_guest_edits: z.boolean(),
+  require_ticket: z.boolean(),
 });
 
 export type EventInput = {
@@ -131,6 +135,7 @@ export type EventInput = {
   allow_plus_ones: boolean;
   max_plus_ones: number;
   allow_guest_edits: boolean;
+  require_ticket: boolean;
 };
 
 export function validateEvent(values: EventFormValues):
@@ -190,6 +195,7 @@ export function validateEvent(values: EventFormValues):
       allow_plus_ones: d.allow_plus_ones,
       max_plus_ones: maxPlusOnes,
       allow_guest_edits: d.allow_guest_edits,
+      require_ticket: d.require_ticket,
     },
   };
 }

@@ -231,6 +231,21 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref }: Prop
             <span className="block text-xs text-muted">Guests get a private link to update their response before the deadline.</span>
           </span>
         </label>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 sm:col-span-2">
+          <input
+            type="checkbox"
+            name="require_ticket"
+            defaultChecked={v.require_ticket}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-brand-600"
+          />
+          <span>
+            <span className="block text-sm font-medium text-ink">Check guests in with a QR ticket at the door</span>
+            <span className="block text-xs text-muted">
+              Each guest and plus-one gets their own QR ticket to show on arrival. Leave off for a simple confirmation number.
+            </span>
+          </span>
+        </label>
       </Section>
 
       <div className="sticky bottom-0 -mx-5 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-5 pb-[calc(1rem+var(--safe-bottom))] pt-4 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:justify-end sm:rounded-b-2xl sm:px-0 sm:pb-4">

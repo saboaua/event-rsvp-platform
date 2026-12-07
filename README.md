@@ -9,6 +9,7 @@ A multi-event RSVP and guest-management platform for birthdays, weddings, corpor
 - Event times entered in the event's own time zone
 - Shareable public event page (`/e/<slug>`) with a downloadable QR code
 - Welcome screen after sign-up
+- Guest RSVP: form on the event page, confirmation number, confirmation email, change-RSVP link, add to calendar, optional QR tickets at the door
 - Notification bell (new RSVPs, RSVP changes, added to an event team)
 - Installable app: add to home screen on iPhone and Android, full-screen, offline page, bottom tab bar on phones
 
@@ -38,7 +39,7 @@ Open http://localhost:3000.
 ## Supabase setup
 1. Create a Supabase project.
 2. Open SQL Editor in the Supabase dashboard.
-3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql`). Migrations are safe to run more than once.
+3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql` and `003_public_rsvp.sql`). Migrations are safe to run more than once.
 4. Copy the project URL and the publishable (or legacy anon) key into `.env.local`. If you connected Supabase to Vercel through the integration, Vercel already has these; just redeploy.
 5. In **Authentication → URL Configuration**, set **Site URL** to your app's address (e.g. `http://localhost:3000` or your Vercel URL) and add `<your-site>/auth/callback` to **Redirect URLs**, so the sign-up confirmation email returns to the app.
 6. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
@@ -64,8 +65,6 @@ Published events are readable by anyone (for the public RSVP page); guest data n
 8. Archive events instead of permanently deleting operational history.
 
 ## Planned milestones
-- Guest RSVP and plus-one participant flow
-- Confirmation emails/WhatsApp sharing
 - Individual attendee QR tickets and scanner
 - Excel exports and attendance reporting
 
@@ -76,3 +75,9 @@ The current repository is a foundation, not a production-ready RSVP system. The 
 - The service worker never stores pages (they contain private guest data). It caches only build assets and icons, and shows `public/offline.html` when there is no connection.
 - The service worker only registers in production builds (`npm run build && npm start`, or Vercel), not in `npm run dev`.
 - After changing `public/sw.js`, bump `VERSION` inside it so phones drop the old cache.
+
+## Guest RSVP and email
+- Guests RSVP on `/e/<slug>` without an account and land on `/r/<private-link>` with their confirmation number.
+- Turn on "Check guests in with a QR ticket at the door" on an event to give every guest and plus-one a personal QR ticket.
+- Confirmation emails are sent with [Resend](https://resend.com): set `RESEND_API_KEY` and `EMAIL_FROM` (see `.env.example`), verify your domain in Resend, and redeploy. Without a key, RSVPs still work and the page tells the guest no email was sent.
+- Private links and tickets are never stored, only their SHA-256 hashes (`supabase/migrations/003_public_rsvp.sql`).

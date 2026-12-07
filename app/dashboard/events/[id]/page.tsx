@@ -178,7 +178,8 @@ export default async function EventPage({
                   {event.allow_plus_ones
                     ? `up to ${event.max_plus_ones} plus-one${event.max_plus_ones === 1 ? "" : "s"} each`
                     : "no plus-ones"}{" "}
-                  · {event.allow_guest_edits ? "guests can change their RSVP" : "RSVPs are final"}
+                  · {event.allow_guest_edits ? "guests can change their RSVP" : "RSVPs are final"}{" "}
+                  · {event.require_ticket ? "QR ticket at the door" : "confirmation number only"}
                 </dd>
               </div>
             </div>
