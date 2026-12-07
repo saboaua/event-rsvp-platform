@@ -1,2 +1,53 @@
-# event-rsvp-platform
-RSVP Platform
+# Event RSVP Platform
+
+A multi-event RSVP and guest-management platform for birthdays, weddings, corporate events, conferences, sports and cultural events, and fundraisers.
+
+## Included in this starter
+- Next.js App Router + TypeScript
+- Responsive landing page for the product
+- Tailwind CSS styling
+- Initial Supabase SQL schema and row-level security policies
+- Environment variable template
+- Product rules and implementation notes
+
+## Requirements
+- Node.js 20.9+
+- npm
+- A Supabase project (needed for database/auth features; the landing page runs without it)
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Supabase setup
+1. Create a Supabase project.
+2. Open SQL Editor in the Supabase dashboard.
+3. Run `supabase/schema.sql`.
+4. Copy the project URL and anon key into `.env.local`.
+5. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
+
+## Product rules
+1. The public event QR code opens the RSVP page; it is not an admission ticket.
+2. Each attendee gets an individual ticket QR code with an unpredictable token.
+3. Capacity must be checked atomically when an RSVP is created or changed.
+4. Headcount includes the primary guest and all named participants.
+5. Only authorized organizers/staff can access private guest information.
+6. Guest edits require a secure, unguessable confirmation token.
+7. Duplicate names are allowed; check-in should flag possible matches rather than merge records.
+8. Archive events instead of permanently deleting operational history.
+
+## Planned milestones
+- Organizer authentication and workspace
+- Event creation/editing and public event pages
+- Guest RSVP and plus-one participant flow
+- Confirmation emails/WhatsApp sharing
+- Individual attendee QR tickets and scanner
+- Excel exports and attendance reporting
+
+The current repository is a foundation, not a production-ready RSVP system. The public RSVP and check-in flows still need to be implemented and security-tested.
