@@ -14,7 +14,7 @@ export type AuthState = {
 };
 
 const NOT_CONFIGURED =
-  "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the server.";
+  "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY), then restart or redeploy.";
 
 const signUpSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your name.").max(100, "Name is too long."),

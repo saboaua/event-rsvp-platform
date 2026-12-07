@@ -36,7 +36,7 @@ Open http://localhost:3000.
 1. Create a Supabase project.
 2. Open SQL Editor in the Supabase dashboard.
 3. Run `supabase/schema.sql`.
-4. Copy the project URL and anon key into `.env.local`.
+4. Copy the project URL and the publishable (or legacy anon) key into `.env.local`. If you connected Supabase to Vercel through the integration, Vercel already has these; just redeploy.
 5. In **Authentication → URL Configuration**, set **Site URL** to your app's address (e.g. `http://localhost:3000` or your Vercel URL) and add `<your-site>/auth/callback` to **Redirect URLs**, so the sign-up confirmation email returns to the app.
 6. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
 
