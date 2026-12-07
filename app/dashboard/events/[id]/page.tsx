@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { Archive, ArrowLeft, CalendarDays, Clock, Download, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
+import { Archive, ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
 import { setEventStatus } from "../actions";
 import { Alert, buttonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { CopyButton } from "@/components/copy-button";
+import { QrDownloads } from "@/components/qr-downloads";
 import { StatusBadge } from "@/components/status-badge";
 import { requireUser } from "@/lib/auth";
 import { formatEventDate, formatShortDate, formatTimeRange } from "@/lib/events/datetime";
@@ -197,13 +198,13 @@ export default async function EventPage({
               <p className="mt-4 break-all rounded-xl bg-canvas px-3 py-2.5 text-center text-xs text-ink">{publicUrl}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <CopyButton text={publicUrl} />
-                <a
-                  href={qrDataUrl}
-                  download={`${event.slug}-qr.png`}
-                  className={buttonClass("secondary", "sm")}
-                >
-                  <Download size={15} /> QR code
-                </a>
+                <QrDownloads
+                  url={publicUrl}
+                  slug={event.slug}
+                  title={event.title}
+                  dateLine={`${formatEventDate(event.starts_at, event.timezone)} · ${formatTimeRange(event.starts_at, event.ends_at, event.timezone)}`}
+                  placeLine={event.venue_name ?? undefined}
+                />
                 <a
                   href={`/e/${event.slug}`}
                   target="_blank"

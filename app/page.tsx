@@ -103,6 +103,43 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="more-from-us" className="px-6 pb-20 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden rounded-[2rem] border border-slate-100 bg-white p-7 shadow-soft sm:p-12 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-600">More from us</p>
+            <h2 id="more-from-us" className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              Meet Vifolio: every trip, receipt and bill, in one place.
+            </h2>
+            <p className="mt-4 max-w-xl leading-7 text-muted">
+              Scan receipts line by line in AWG and USD, log cash in three taps, and keep trips, bills, budgets and groceries in order.
+            </p>
+            <ul className="mt-6 grid gap-3 text-sm text-ink sm:grid-cols-2">
+              {["Receipts read line by line", "Cash counted too", "Trips with flights and documents", "Budgets that include everything"].map((t) => (
+                <li key={t} className="flex items-center gap-2"><Check size={16} className="text-emerald-600" /> {t}</li>
+              ))}
+            </ul>
+            <Link href="/vifolio" className={buttonClass("primary", "lg", "mt-8")}>Discover Vifolio <ArrowRight size={17} /></Link>
+          </div>
+          <div className="relative hidden sm:block" aria-hidden>
+            <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-indigo-100 blur-3xl" />
+            <div className="relative mx-auto max-w-xs space-y-3">
+              <div className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-slate-100">
+                <p className="text-xs text-muted">Receipt read · 4 lines</p>
+                <p className="mt-1 text-sm font-semibold text-ink">AWG 117.20 <span className="font-normal text-muted">· USD 65.47</span></p>
+              </div>
+              <div className="ml-8 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 p-4 text-white shadow-soft">
+                <p className="text-xs text-blue-100">Next trip · in 6 days</p>
+                <p className="mt-1 text-sm font-semibold">Miami · Flight 8:15 AM</p>
+              </div>
+              <div className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-slate-100">
+                <p className="text-xs text-muted">Budget · December</p>
+                <div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 w-2/3 rounded-full bg-emerald-500" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="get-started" className="px-6 pb-20 lg:px-8">
         <div className="mx-auto max-w-7xl rounded-[2rem] bg-ink px-7 py-14 text-center text-white sm:px-12">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Make every event easier to manage.</h2>
