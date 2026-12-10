@@ -97,6 +97,9 @@ export async function logIn(_prev: AuthState, formData: FormData): Promise<AuthS
     if (/email not confirmed/i.test(error.message)) {
       return { error: "Please confirm your email first. Check your inbox for the confirmation link.", values };
     }
+    if (/banned/i.test(error.message) || (error as { code?: string }).code === "user_banned") {
+      return { error: "This account has been disabled. Contact Gather support if you think this is a mistake.", values };
+    }
     if (/invalid login credentials/i.test(error.message)) {
       return { error: "Incorrect email or password.", values };
     }

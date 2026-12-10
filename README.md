@@ -40,7 +40,7 @@ Open http://localhost:3000.
 ## Supabase setup
 1. Create a Supabase project.
 2. Open SQL Editor in the Supabase dashboard.
-3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql` through `006_invite_details.sql`). Migrations are safe to run more than once.
+3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql` through `007_site_admin.sql`). Migrations are safe to run more than once.
 4. Copy the project URL and the publishable (or legacy anon) key into `.env.local`. If you connected Supabase to Vercel through the integration, Vercel already has these; just redeploy.
 5. In **Authentication → URL Configuration**, set **Site URL** to your app's address (e.g. `http://localhost:3000` or your Vercel URL) and add `<your-site>/auth/callback` to **Redirect URLs**, so the sign-up confirmation email returns to the app.
 6. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
@@ -89,3 +89,21 @@ Needs `supabase/migrations/006_invite_details.sql`.
 - Hosts can ask up to 8 questions (choice, yes/no or short text). A question can be required, and can be asked of every person including plus-ones (for example meal choice). The database checks the answers again (`rsvp_clean_answers`).
 - Answers appear on the guest's confirmation page, on the guest list per person, and as totals ("Fish 12, Chicken 5").
 - "Show who's coming" is off by default. When on, the invite shows first names and last initials only (`event_public_attendees`).
+
+## Site admin area
+Needs `supabase/migrations/007_site_admin.sql`. Then make yourself an admin in the SQL Editor:
+
+```sql
+insert into public.site_admins (user_id)
+select id from auth.users where email = 'you@example.com'
+on conflict do nothing;
+```
+
+Admins get an **Admin** link in the dashboard header (`/dashboard/admin`). Everyone else gets a 404 there.
+- **Overview:** totals for accounts, events, RSVPs and people coming, plus the newest accounts and events.
+- **Accounts:** search; disable or enable an account. A disabled account is logged out, can't log in or create events, and its events can be hidden in the same step.
+- **Events:** search and filter; hide or un-hide an event (guests can't open it, and the owner can't publish it while it's hidden); delete an event with its replies and pictures.
+- **Log:** every admin action, with the reason and who did it.
+
+All checks happen in the database (`require_site_admin()`), not only in the pages.
+

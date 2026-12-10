@@ -63,6 +63,15 @@ export default async function EventPage({
         <ArrowLeft size={16} /> Your events
       </Link>
 
+      {event.hidden_at && (
+        <div className="mt-5">
+          <Alert>
+            <b>Gather has hidden this event.</b> Guests can&apos;t open the invite or RSVP, and it can&apos;t be published.
+            {event.hidden_reason ? ` Reason: ${event.hidden_reason}.` : ""} Contact Gather support if you think this is a mistake.
+          </Alert>
+        </div>
+      )}
+
       {notice && (
         <div className="mt-5">
           <Alert tone={notice.tone}>{notice.text}</Alert>
@@ -88,7 +97,7 @@ export default async function EventPage({
             >
               <Pencil size={15} /> Edit
             </Link>
-            {event.status === "draft" && (
+            {event.status === "draft" && !event.hidden_at && (
               <form action={publish}>
                 <SubmitButton pendingText="Publishing…">
                   <Send size={15} /> Publish
