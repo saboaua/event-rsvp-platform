@@ -9,6 +9,7 @@ A multi-event RSVP and guest-management platform for birthdays, weddings, corpor
 - Event times entered in the event's own time zone
 - Shareable public event page (`/e/<slug>`) with a downloadable QR code
 - Welcome screen after sign-up
+- Event team: the owner adds people who have a Gather account by email as Admin or Check-in staff, changes roles, removes people; members can leave
 - Guest RSVP: form on the event page, confirmation number, confirmation email, change-RSVP link, add to calendar, optional QR tickets at the door
 - Notification bell (new RSVPs, RSVP changes, added to an event team)
 - Installable app: add to home screen on iPhone and Android, full-screen, offline page, bottom tab bar on phones

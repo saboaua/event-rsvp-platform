@@ -40,7 +40,8 @@ function EventCard({ event }: { event: DashboardEvent }) {
   );
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ left?: string }> }) {
+  const { left } = await searchParams;
   const { supabase, user } = await requireUser();
   const { events, error } = await listMyEvents(supabase, user.id);
 
@@ -58,6 +59,12 @@ export default async function DashboardPage() {
           <Plus size={17} /> New event
         </Link>
       </div>
+
+      {left === "1" && (
+        <div className="mt-6">
+          <Alert tone="success">You left the event team. It no longer shows on your dashboard.</Alert>
+        </div>
+      )}
 
       {error && (
         <div className="mt-8">

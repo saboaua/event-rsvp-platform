@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { Archive, ArrowLeft, CalendarDays, ChevronRight, Clock, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
+import { Archive, ArrowLeft, CalendarDays, ChevronRight, Clock, ExternalLink, UserCog, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
 import { setEventStatus } from "../actions";
 import { Alert, buttonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -153,6 +153,23 @@ export default async function EventPage({
           <span>
             <span className="block font-semibold text-ink">Guest list</span>
             <span className="block text-xs text-muted">See who&apos;s coming, with their plus-ones</span>
+          </span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </Link>
+      <Link
+        href={`/dashboard/events/${event.id}/team`}
+        className="mt-3 flex min-h-14 items-center justify-between rounded-2xl border border-slate-100 bg-white px-5 shadow-sm transition hover:border-slate-200"
+      >
+        <span className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-brand-600">
+            <UserCog size={18} />
+          </span>
+          <span>
+            <span className="block font-semibold text-ink">Team</span>
+            <span className="block text-xs text-muted">
+              {role === "owner" ? "Add admins and check-in staff" : "See who's helping run this event"}
+            </span>
           </span>
         </span>
         <ChevronRight size={18} className="text-muted" />
