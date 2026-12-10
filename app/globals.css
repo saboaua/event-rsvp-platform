@@ -48,3 +48,13 @@ button, a, label, summary { -webkit-tap-highlight-color: transparent; touch-acti
 .animate-sheet-up { animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade-in { animation: fade-in 0.2s ease-out; }
 .animate-pop-in { animation: pop-in 0.16s ease-out; }
+
+/* Invitation pages: the host's color replaces the brand blue on buttons, icons and focus rings.
+   Set with data-accent and --accent / --accent-tint on the page wrapper. */
+[data-accent] .bg-brand-600 { background-color: var(--accent) !important; }
+[data-accent] .hover\:bg-brand-700:hover { background-color: color-mix(in srgb, var(--accent) 85%, #000) !important; }
+[data-accent] .text-brand-600,
+[data-accent] .text-brand-700 { color: var(--accent) !important; }
+[data-accent] .bg-blue-50 { background-color: var(--accent-tint) !important; }
+[data-accent] .focus\:border-brand-500:focus { border-color: var(--accent) !important; }
+[data-accent] .focus\:ring-brand-100:focus { --tw-ring-color: var(--accent-tint) !important; }

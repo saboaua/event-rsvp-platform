@@ -8,6 +8,8 @@ import { requireUser } from "@/lib/auth";
 import { utcToZonedLocal } from "@/lib/events/datetime";
 import { getMyEvent, getTimeZones } from "@/lib/events/queries";
 import type { EventFormValues } from "@/lib/events/schema";
+import { coverUrl } from "@/lib/events/design";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = { title: "Edit event — Gather" };
 
@@ -33,7 +35,15 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     max_plus_ones: String(e.max_plus_ones || 1),
     allow_guest_edits: e.allow_guest_edits,
     require_ticket: e.require_ticket ?? false,
+    slug: e.slug,
+    cover_layout: e.cover_layout ?? "overlay",
+    theme_color: e.theme_color ?? "",
+    title_font: e.title_font ?? "modern",
+    preview_show_location: e.preview_show_location ?? true,
   };
+  const coverSrc = coverUrl(e.cover_image_path);
+  const initialCover = coverSrc ? { url: coverSrc, width: e.cover_width ?? 1200, height: e.cover_height ?? 800 } : null;
+  const siteHost = new URL(await getSiteUrl()).host;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -48,6 +58,9 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           initial={initial}
           timeZones={getTimeZones()}
           cancelHref={`/dashboard/events/${e.id}`}
+          initialCover={initialCover}
+          initialPreviewUrl={coverUrl(e.og_image_path)}
+          siteHost={siteHost}
         />
       </div>
     </div>

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { Alert, Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { DesignFields } from "@/components/invite/design-fields";
+import type { CoverValue } from "@/components/invite/cover-picker";
 import {
   EVENT_CATEGORIES,
   MAX_PLUS_ONES_LIMIT,
@@ -17,6 +19,10 @@ type Props = {
   initial: EventFormValues;
   timeZones: string[];
   cancelHref: string;
+  /** The event's current picture (edit), as shown on the invite. */
+  initialCover?: CoverValue;
+  initialPreviewUrl?: string | null;
+  siteHost: string;
 };
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
@@ -31,10 +37,14 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-export function EventForm({ mode, action, initial, timeZones, cancelHref }: Props) {
+export function EventForm({ mode, action, initial, timeZones, cancelHref, initialCover = null, initialPreviewUrl = null, siteHost }: Props) {
   const [state, formAction] = useActionState<EventFormState, FormData>(action, {});
   const v = state.values ?? initial;
   const fe = state.fieldErrors ?? {};
+
+  // Live values for the invitation preview.
+  const [live, setLive] = useState({ title: v.title, venue: v.venue_name, startsAt: v.starts_at });
+  useEffect(() => setLive({ title: v.title, venue: v.venue_name, startsAt: v.starts_at }), [v.title, v.venue_name, v.starts_at]);
 
   // Inputs stay uncontrolled so React's post-submit form reset restores what the user typed.
   // <select>s are keyed by their value: React only applies a select's defaultValue on mount,
@@ -53,7 +63,16 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref }: Prop
   const zones = timeZone && !timeZones.includes(timeZone) ? [timeZone, ...timeZones] : timeZones;
 
   return (
-    <form action={formAction} noValidate>
+    <form
+      action={formAction}
+      noValidate
+      onInput={(e) => {
+        const t = e.target as HTMLInputElement;
+        if (t.name === "title") setLive((l) => ({ ...l, title: t.value }));
+        else if (t.name === "venue_name") setLive((l) => ({ ...l, venue: t.value }));
+        else if (t.name === "starts_at") setLive((l) => ({ ...l, startsAt: t.value }));
+      }}
+    >
       {state.error && (
         <div className="mb-6">
           <Alert>{state.error}</Alert>
@@ -96,6 +115,17 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref }: Prop
           />
         </Field>
       </Section>
+
+      <DesignFields
+        v={v}
+        fe={fe}
+        resetKey={state}
+        initialCover={initialCover}
+        initialPreviewUrl={initialPreviewUrl}
+        siteHost={siteHost}
+        mode={mode}
+        live={live}
+      />
 
       <Section title="Date & time" description="Times are in the event's time zone, so guests anywhere see the right time.">
         <Field label="Starts" htmlFor="starts_at" error={fe.starts_at}>

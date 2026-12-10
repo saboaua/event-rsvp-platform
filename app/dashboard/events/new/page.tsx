@@ -5,6 +5,7 @@ import { createEvent } from "../actions";
 import { EventForm } from "../event-form";
 import { getTimeZones } from "@/lib/events/queries";
 import type { EventFormValues } from "@/lib/events/schema";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = { title: "New event — Gather" };
 
@@ -23,9 +24,15 @@ const empty: EventFormValues = {
   max_plus_ones: "1",
   allow_guest_edits: true,
   require_ticket: false,
+  slug: "",
+  cover_layout: "overlay",
+  theme_color: "",
+  title_font: "modern",
+  preview_show_location: true,
 };
 
-export default function NewEventPage() {
+export default async function NewEventPage() {
+  const siteHost = new URL(await getSiteUrl()).host;
   return (
     <div className="mx-auto max-w-4xl">
       <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
@@ -36,7 +43,7 @@ export default function NewEventPage() {
         Save it as a draft to finish later, or publish it to get a shareable link and QR code.
       </p>
       <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:mt-8 sm:p-8 sm:pb-0">
-        <EventForm mode="create" action={createEvent} initial={empty} timeZones={getTimeZones()} cancelHref="/dashboard" />
+        <EventForm mode="create" action={createEvent} initial={empty} timeZones={getTimeZones()} cancelHref="/dashboard" siteHost={siteHost} />
       </div>
     </div>
   );

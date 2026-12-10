@@ -10,6 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.50.0",
     "lucide-react": "^0.468.0",

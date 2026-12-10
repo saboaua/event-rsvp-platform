@@ -24,6 +24,7 @@ const notices: Record<string, { tone: "success" | "error"; text: string }> = {
   draft: { tone: "success", text: "Your event is unpublished. Guests can no longer open the event page." },
   archived: { tone: "success", text: "Event archived. Its guest list and history are kept." },
   error: { tone: "error", text: "That change couldn't be saved. Only owners and admins can change an event." },
+  picture: { tone: "error", text: "Your event was saved, but the invitation picture couldn't be uploaded. Open Edit and add it again." },
 };
 
 export default async function EventPage({
@@ -31,7 +32,7 @@ export default async function EventPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; saved?: string; status?: string; error?: string }>;
+  searchParams: Promise<{ created?: string; saved?: string; status?: string; error?: string; picture?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -49,7 +50,7 @@ export default async function EventPage({
     ? await QRCode.toDataURL(publicUrl, { width: 480, margin: 1, color: { dark: "#172033", light: "#ffffff" } })
     : null;
 
-  const noticeKey = sp.error ? "error" : sp.created ? "created" : sp.saved ? "saved" : sp.status;
+  const noticeKey = sp.picture === "failed" ? "picture" : sp.error ? "error" : sp.created ? "created" : sp.saved ? "saved" : sp.status;
   const notice = noticeKey ? notices[noticeKey] : undefined;
 
   const publish = setEventStatus.bind(null, event.id, "published");
