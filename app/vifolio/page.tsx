@@ -31,6 +31,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { VifolioLogo } from "@/components/vifolio-logo";
 import { DashboardMock, QuickSpendMock, ReceiptMock, SmartCartMock, TripMock } from "./mockups";
 
 const APP_URL = "https://vifolio-woad.vercel.app/";
@@ -207,9 +208,7 @@ export default function VifolioPage() {
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 pt-[var(--safe-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/vifolio" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2864D7] to-[#4F46E5] text-white">
-              <Receipt size={18} />
-            </span>
+            <VifolioLogo className="h-8 w-auto" alt="" />
             <span className="text-lg">Vifolio</span>
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex" aria-label="Vifolio">
@@ -488,8 +487,8 @@ export default function VifolioPage() {
                   <span key={i} className="aspect-square rounded-xl bg-slate-200/80" />
                 ))}
                 <span className="flex flex-col items-center gap-1">
-                  <span className="flex aspect-square w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#2864D7] to-[#4F46E5] text-white shadow-md ring-2 ring-white">
-                    <Receipt size={16} />
+                  <span className="flex aspect-square w-full items-center justify-center rounded-xl bg-white p-1.5 shadow-md ring-2 ring-white">
+                    <VifolioLogo className="h-auto w-full" alt="" />
                   </span>
                 </span>
               </div>

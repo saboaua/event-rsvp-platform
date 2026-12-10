@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo, buttonClass } from "@/components/ui";
 import { titleFontClass } from "@/lib/fonts";
+import { VifolioLogo } from "@/components/vifolio-logo";
 import {
   ArrowRight,
   Bell,
@@ -251,7 +252,10 @@ export default function Home() {
       <section aria-labelledby="more-from-us" className="px-6 py-20 lg:px-8">
         <div className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden rounded-[2rem] border border-slate-100 bg-white p-7 shadow-soft sm:p-12 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-600">More from us</p>
+            <div className="flex items-center gap-3">
+              <VifolioLogo className="h-9 w-auto" alt="" />
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-600">More from us</p>
+            </div>
             <h2 id="more-from-us" className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               Meet Vifolio: every trip, receipt and bill, in one place.
             </h2>
@@ -268,6 +272,7 @@ export default function Home() {
           <div className="relative hidden sm:block" aria-hidden>
             <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-indigo-100 blur-3xl" />
             <div className="relative mx-auto max-w-xs space-y-3">
+              <VifolioLogo className="mx-auto mb-6 h-20 w-auto drop-shadow-sm" alt="" />
               <div className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-slate-100">
                 <p className="text-xs text-muted">Receipt read · 4 lines</p>
                 <p className="mt-1 text-sm font-semibold text-ink">AWG 117.20 <span className="font-normal text-muted">· USD 65.47</span></p>
