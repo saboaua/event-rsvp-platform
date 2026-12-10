@@ -6,6 +6,10 @@ import { Alert, Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { DesignFields } from "@/components/invite/design-fields";
 import type { CoverValue } from "@/components/invite/cover-picker";
+import { DetailsFields } from "@/components/invite/details-fields";
+import { GalleryPicker } from "@/components/invite/gallery-picker";
+import { QuestionsBuilder } from "@/components/invite/questions-builder";
+import type { GalleryPhoto } from "@/lib/events/details";
 import {
   EVENT_CATEGORIES,
   MAX_PLUS_ONES_LIMIT,
@@ -22,6 +26,9 @@ type Props = {
   /** The event's current picture (edit), as shown on the invite. */
   initialCover?: CoverValue;
   initialPreviewUrl?: string | null;
+  initialGallery?: (GalleryPhoto & { url: string })[];
+  /** Guests have already replied (shows a note in the questions builder). */
+  hasReplies?: boolean;
   siteHost: string;
 };
 
@@ -37,7 +44,18 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-export function EventForm({ mode, action, initial, timeZones, cancelHref, initialCover = null, initialPreviewUrl = null, siteHost }: Props) {
+export function EventForm({
+  mode,
+  action,
+  initial,
+  timeZones,
+  cancelHref,
+  initialCover = null,
+  initialPreviewUrl = null,
+  initialGallery = [],
+  hasReplies = false,
+  siteHost,
+}: Props) {
   const [state, formAction] = useActionState<EventFormState, FormData>(action, {});
   const v = state.values ?? initial;
   const fe = state.fieldErrors ?? {};
@@ -126,6 +144,20 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref, initia
         mode={mode}
         live={live}
       />
+
+      <section className="grid gap-6 border-b border-slate-100 py-8 md:grid-cols-[220px_1fr]">
+        <div>
+          <h2 className="font-semibold text-ink">Details for guests</h2>
+          <p className="mt-1 text-sm leading-6 text-muted">Extra things guests like to know. Everything here is optional.</p>
+        </div>
+        <div className="space-y-7">
+          <DetailsFields
+            values={{ dress_code: v.dress_code, schedule_json: v.schedule_json, links_json: v.links_json, show_guest_list: v.show_guest_list }}
+            errors={{ dress_code: fe.dress_code, schedule_json: fe.schedule_json, links_json: fe.links_json }}
+          />
+          <GalleryPicker existing={initialGallery} resetKey={state} />
+        </div>
+      </section>
 
       <Section title="Date & time" description="Times are in the event's time zone, so guests anywhere see the right time.">
         <Field label="Starts" htmlFor="starts_at" error={fe.starts_at}>
@@ -277,6 +309,14 @@ export function EventForm({ mode, action, initial, timeZones, cancelHref, initia
           </span>
         </label>
       </Section>
+
+      <section className="grid gap-6 border-b border-slate-100 py-8 md:grid-cols-[220px_1fr]">
+        <div>
+          <h2 className="font-semibold text-ink">RSVP questions</h2>
+          <p className="mt-1 text-sm leading-6 text-muted">Meal choices, allergies, song requests… whatever you need to plan.</p>
+        </div>
+        <QuestionsBuilder json={v.questions_json} error={fe.questions_json} hasReplies={hasReplies} />
+      </section>
 
       <div className="sticky bottom-0 -mx-5 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-5 pb-[calc(1rem+var(--safe-bottom))] pt-4 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:justify-end sm:rounded-b-2xl sm:px-0 sm:pb-4">
         <Link href={cancelHref} className="text-center text-sm font-semibold text-muted hover:text-ink sm:mr-auto">

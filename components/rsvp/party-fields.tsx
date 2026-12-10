@@ -3,10 +3,25 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { inputClass } from "@/components/ui";
+import type { RsvpQuestion } from "@/lib/events/details";
 import type { PartyMember } from "@/lib/rsvp/types";
+import { QuestionInput } from "./question-input";
 
 /** Named plus-ones: one row per guest, up to `max`. Inputs are named guest_first_N / guest_last_N. */
-export function PartyFields({ max, initial, error }: { max: number; initial: PartyMember[]; error?: string }) {
+export function PartyFields({
+  max,
+  initial,
+  error,
+  questions = [],
+  answerErrors = {},
+}: {
+  max: number;
+  initial: PartyMember[];
+  error?: string;
+  /** Per-person questions, asked for every plus-one too. */
+  questions?: RsvpQuestion[];
+  answerErrors?: Record<string, string>;
+}) {
   // Stable ids so removing a middle row keeps the right text in the right row.
   const [rows, setRows] = useState(() => initial.map((g, i) => ({ id: i, ...g })));
   const [nextId, setNextId] = useState(initial.length);
@@ -18,7 +33,8 @@ export function PartyFields({ max, initial, error }: { max: number; initial: Par
       </legend>
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
-          <div key={row.id} className="flex items-center gap-2">
+          <div key={row.id} className={questions.length ? "rounded-2xl border border-slate-200 p-3" : ""}>
+          <div className="flex items-center gap-2">
             <input
               name={`guest_first_${i}`}
               defaultValue={row.first_name}
@@ -43,6 +59,21 @@ export function PartyFields({ max, initial, error }: { max: number; initial: Par
             >
               <X size={18} />
             </button>
+          </div>
+          {questions.length > 0 && (
+            <div className="mt-3 space-y-3 pl-1">
+              {questions.map((q) => (
+                <QuestionInput
+                  key={q.id}
+                  q={q}
+                  name={`guest_q_${i}_${q.id}`}
+                  value={row.answers?.[q.id]}
+                  error={answerErrors[`guest_q_${i}_${q.id}`]}
+                  compact
+                />
+              ))}
+            </div>
+          )}
           </div>
         ))}
       </div>

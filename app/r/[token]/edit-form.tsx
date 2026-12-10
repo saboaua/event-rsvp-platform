@@ -6,6 +6,8 @@ import { PartyFields } from "@/components/rsvp/party-fields";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert } from "@/components/ui";
 import type { PartyMember, RsvpFormState } from "@/lib/rsvp/types";
+import type { Answers, RsvpQuestion } from "@/lib/events/details";
+import { QuestionInput } from "@/components/rsvp/question-input";
 
 type Props = {
   action: (state: RsvpFormState, formData: FormData) => Promise<RsvpFormState>;
@@ -13,11 +15,14 @@ type Props = {
   currentParty: PartyMember[];
   allowPlusOnes: boolean;
   maxGuests: number;
+  questions?: RsvpQuestion[];
+  currentAnswers?: Answers;
 };
 
-export function EditRsvpForm({ action, currentStatus, currentParty, allowPlusOnes, maxGuests }: Props) {
+export function EditRsvpForm({ action, currentStatus, currentParty, allowPlusOnes, maxGuests, questions = [], currentAnswers = {} }: Props) {
   const [state, formAction] = useActionState<RsvpFormState, FormData>(action, {});
-  const v = state.values ?? { status: currentStatus, guests: currentParty };
+  const v = state.values ?? { status: currentStatus, guests: currentParty, answers: currentAnswers };
+  const answerErrors = state.answerErrors ?? {};
   const [status, setStatus] = useState(v.status ?? currentStatus);
   useEffect(() => setStatus(v.status ?? currentStatus), [v.status, currentStatus]);
 
@@ -44,8 +49,23 @@ export function EditRsvpForm({ action, currentStatus, currentParty, allowPlusOne
         {state.fieldErrors?.status && <p className="mt-1.5 text-xs font-medium text-red-600">{state.fieldErrors.status}</p>}
       </fieldset>
 
+      {status === "accepted" && questions.length > 0 && (
+        <div className="space-y-4 rounded-2xl bg-canvas p-4">
+          {questions.map((q) => (
+            <QuestionInput key={q.id} q={q} name={`q_${q.id}`} value={v.answers?.[q.id]} error={answerErrors[`q_${q.id}`]} />
+          ))}
+        </div>
+      )}
+
       {allowPlusOnes && maxGuests > 0 && status === "accepted" && (
-        <PartyFields key={JSON.stringify(v.guests ?? [])} max={maxGuests} initial={v.guests ?? []} error={state.fieldErrors?.guests} />
+        <PartyFields
+          key={JSON.stringify(v.guests ?? [])}
+          max={maxGuests}
+          initial={v.guests ?? []}
+          error={state.fieldErrors?.guests}
+          questions={questions.filter((q) => q.per_person)}
+          answerErrors={answerErrors}
+        />
       )}
 
       <SubmitButton pendingText="Saving…" className="w-full">

@@ -21,6 +21,7 @@ import { formatEventDate, formatShortDate, formatTimeRange } from "@/lib/events/
 import { loadRsvp, rsvpIsOpen } from "@/lib/rsvp/load";
 import { ticketPayload, ticketToken } from "@/lib/rsvp/tokens";
 import { updateRsvp } from "./actions";
+import { displayAnswer, questionsSchema, type RsvpQuestion } from "@/lib/events/details";
 import { EditRsvpForm } from "./edit-form";
 
 // A private page: keep it out of search engines and don't leak its address to other sites.
@@ -67,6 +68,21 @@ export default async function RsvpPage({
           }),
         }))
       )
+    : [];
+  const parsedQs = questionsSchema.safeParse(event.rsvp_questions ?? []);
+  const questions = (parsedQs.success ? parsedQs.data : []) as RsvpQuestion[];
+  // "Your answers": per person for per-person questions, once for the rest.
+  const answerRows = going
+    ? [
+        ...questions
+          .filter((q) => !q.per_person)
+          .map((q) => ({ who: null as string | null, q, a: displayAnswer(q, guest.answers?.[q.id]) })),
+        ...attendees.flatMap((a, i) =>
+          questions
+            .filter((q) => q.per_person)
+            .map((q) => ({ who: a.name, q, a: displayAnswer(q, i === 0 ? guest.answers?.[q.id] : participants[i - 1]?.answers?.[q.id]) }))
+        ),
+      ].filter((r) => r.a)
     : [];
   const maxGuests = Math.max(0, Math.min(event.max_plus_ones, event.spots_left === null ? event.max_plus_ones : event.spots_left - 1));
 
@@ -156,6 +172,23 @@ export default async function RsvpPage({
             )}
           </dl>
 
+          {answerRows.length > 0 && (
+            <div className="border-t border-slate-100 px-6 py-5 text-sm sm:px-10">
+              <p className="font-medium text-ink">Your answers</p>
+              <dl className="mt-2 space-y-1.5">
+                {answerRows.map((r, i) => (
+                  <div key={i} className="flex flex-wrap gap-x-2">
+                    <dt className="text-muted">
+                      {r.who ? `${r.who} · ` : ""}
+                      {r.q.label}{/[?:]$/.test(r.q.label) ? "" : ":"}
+                    </dt>
+                    <dd className="font-medium text-ink">{r.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
           {going && (
             <div className="flex flex-wrap justify-center gap-2.5 border-t border-slate-100 px-6 py-5">
               <a href={`/r/${token}/calendar.ics`} className={buttonClass("secondary")}>
@@ -212,7 +245,9 @@ export default async function RsvpPage({
               <EditRsvpForm
                 action={updateRsvp.bind(null, token)}
                 currentStatus={guest.status}
-                currentParty={participants.map(({ first_name, last_name }) => ({ first_name, last_name }))}
+                currentParty={participants.map(({ first_name, last_name, answers }) => ({ first_name, last_name, answers: answers ?? {} }))}
+                questions={questions}
+                currentAnswers={guest.answers ?? {}}
                 allowPlusOnes={event.allow_plus_ones}
                 maxGuests={maxGuests}
               />

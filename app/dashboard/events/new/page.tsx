@@ -29,6 +29,11 @@ const empty: EventFormValues = {
   theme_color: "",
   title_font: "modern",
   preview_show_location: true,
+  dress_code: "",
+  schedule_json: "[]",
+  links_json: "[]",
+  questions_json: "[]",
+  show_guest_list: false,
 };
 
 export default async function NewEventPage() {

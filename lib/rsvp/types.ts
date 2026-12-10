@@ -1,3 +1,5 @@
+import type { Answers, RsvpQuestion } from "@/lib/events/details";
+
 export type RsvpStatus = "accepted" | "declined";
 
 export type RsvpRecord = {
@@ -9,8 +11,9 @@ export type RsvpRecord = {
     status: RsvpStatus | "pending";
     confirmation_code: string;
     responded_at: string | null;
+    answers?: Answers;
   };
-  participants: { id: string; first_name: string; last_name: string }[];
+  participants: { id: string; first_name: string; last_name: string; answers?: Answers }[];
   event: {
     title: string;
     slug: string;
@@ -26,12 +29,14 @@ export type RsvpRecord = {
     max_plus_ones: number;
     require_ticket: boolean;
     status: "draft" | "published" | "archived";
+    rsvp_questions?: RsvpQuestion[];
+    dress_code?: string | null;
     /** Spots left not counting this guest's own party; null = no limit. */
     spots_left: number | null;
   };
 };
 
-export type PartyMember = { first_name: string; last_name: string };
+export type PartyMember = { first_name: string; last_name: string; answers?: Answers };
 
 export type RsvpFormState = {
   error?: string;
@@ -43,7 +48,10 @@ export type RsvpFormState = {
     email?: string;
     phone?: string;
     guests?: PartyMember[];
+    answers?: Answers;
   };
+  /** Missing answers, keyed by field name (q_<id> or guest_q_<row>_<id>). */
+  answerErrors?: Record<string, string>;
 };
 
 /** Turns the database's error codes into words a guest understands. */
@@ -72,6 +80,8 @@ export function describeRsvpError(message: string, maxPlusOnes = 0) {
       return "Enter your first and last name.";
     case "EMAIL_REQUIRED":
       return "Enter a valid email address.";
+    case "ANSWER_REQUIRED":
+      return `Please answer: ${message.slice("ANSWER_REQUIRED:".length) || "the required questions"}.`;
     case "NOT_FOUND":
       return "This event isn't open for RSVPs.";
     default:

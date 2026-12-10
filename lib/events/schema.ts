@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { isValidTimeZone, zonedLocalToUtc } from "./datetime";
 import { firstFieldErrors } from "@/lib/validation";
+import {
+  LIMITS,
+  linksSchema,
+  parseJsonField,
+  questionsSchema,
+  scheduleSchema,
+  type EventLink,
+  type GalleryPhoto,
+  type RsvpQuestion,
+  type ScheduleItem,
+} from "./details";
 import { SLUG_RE, isFont, isLayout, readableAccent, type CoverLayout, type TitleFont } from "./design";
 
 export const EVENT_CATEGORIES = [
@@ -49,6 +60,12 @@ export type EventRow = {
   theme_color?: string | null;
   title_font?: TitleFont;
   preview_show_location?: boolean;
+  dress_code?: string | null;
+  schedule?: ScheduleItem[];
+  links?: EventLink[];
+  gallery?: GalleryPhoto[];
+  show_guest_list?: boolean;
+  rsvp_questions?: RsvpQuestion[];
   created_at: string;
   updated_at: string;
 };
@@ -74,6 +91,11 @@ export type EventFormValues = {
   theme_color: string;
   title_font: string;
   preview_show_location: boolean;
+  dress_code: string;
+  schedule_json: string;
+  links_json: string;
+  questions_json: string;
+  show_guest_list: boolean;
 };
 
 export type EventFieldErrors = Partial<Record<keyof EventFormValues, string>>;
@@ -108,6 +130,11 @@ export function readEventForm(formData: FormData): EventFormValues {
     theme_color: s("theme_color").toLowerCase(),
     title_font: s("title_font") || "modern",
     preview_show_location: formData.get("preview_show_location") === "on",
+    dress_code: s("dress_code"),
+    schedule_json: String(formData.get("schedule_json") ?? "[]"),
+    links_json: String(formData.get("links_json") ?? "[]"),
+    questions_json: String(formData.get("questions_json") ?? "[]"),
+    show_guest_list: formData.get("show_guest_list") === "on",
   };
 }
 
@@ -172,7 +199,38 @@ export type EventInput = {
   theme_color: string | null;
   title_font: TitleFont;
   preview_show_location: boolean;
+  dress_code: string | null;
+  schedule: ScheduleItem[];
+  links: EventLink[];
+  rsvp_questions: RsvpQuestion[];
+  show_guest_list: boolean;
 };
+
+/** Program, links and questions arrive as JSON from the editor; blank rows are dropped. */
+function parseDetails(values: EventFormValues, fieldErrors: EventFieldErrors) {
+  const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "Please check this section.";
+
+  const rawSchedule = parseJsonField(values.schedule_json);
+  const schedule = scheduleSchema.safeParse(
+    Array.isArray(rawSchedule) ? rawSchedule.filter((r) => r && (String(r.time ?? "").trim() || String(r.title ?? "").trim())) : rawSchedule
+  );
+  if (!schedule.success) fieldErrors.schedule_json = firstIssue(schedule.error);
+
+  const rawLinks = parseJsonField(values.links_json);
+  const links = linksSchema.safeParse(Array.isArray(rawLinks) ? rawLinks.filter((l) => l && String(l.url ?? "").trim()) : rawLinks);
+  if (!links.success) fieldErrors.links_json = firstIssue(links.error);
+
+  const questions = questionsSchema.safeParse(parseJsonField(values.questions_json));
+  if (!questions.success) fieldErrors.questions_json = firstIssue(questions.error);
+
+  if (values.dress_code.length > LIMITS.dressCode) fieldErrors.dress_code = `Use at most ${LIMITS.dressCode} characters.`;
+
+  return {
+    schedule: schedule.success ? schedule.data : [],
+    links: links.success ? (links.data as EventLink[]) : [],
+    rsvp_questions: questions.success ? (questions.data as RsvpQuestion[]) : [],
+  };
+}
 
 export function validateEvent(values: EventFormValues):
   | { ok: true; data: EventInput }
@@ -210,6 +268,8 @@ export function validateEvent(values: EventFormValues):
     }
   }
 
+  const details = parseDetails(values, fieldErrors);
+
   if (!parsed.success || Object.keys(fieldErrors).length > 0 || !startsAt) {
     return { ok: false, fieldErrors };
   }
@@ -237,6 +297,11 @@ export function validateEvent(values: EventFormValues):
       theme_color: d.theme_color,
       title_font: d.title_font as TitleFont,
       preview_show_location: d.preview_show_location,
+      dress_code: values.dress_code || null,
+      schedule: details.schedule,
+      links: details.links,
+      rsvp_questions: details.rsvp_questions,
+      show_guest_list: values.show_guest_list,
     },
   };
 }

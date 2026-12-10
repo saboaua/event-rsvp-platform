@@ -40,7 +40,14 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     theme_color: e.theme_color ?? "",
     title_font: e.title_font ?? "modern",
     preview_show_location: e.preview_show_location ?? true,
+    dress_code: e.dress_code ?? "",
+    schedule_json: JSON.stringify(e.schedule ?? []),
+    links_json: JSON.stringify(e.links ?? []),
+    questions_json: JSON.stringify(e.rsvp_questions ?? []),
+    show_guest_list: e.show_guest_list ?? false,
   };
+  const gallery = (e.gallery ?? []).map((g) => ({ ...g, url: coverUrl(g.path) ?? "" })).filter((g) => g.url);
+  const { count: replies } = await supabase.from("guests").select("id", { count: "exact", head: true }).eq("event_id", e.id);
   const coverSrc = coverUrl(e.cover_image_path);
   const initialCover = coverSrc ? { url: coverSrc, width: e.cover_width ?? 1200, height: e.cover_height ?? 800 } : null;
   const siteHost = new URL(await getSiteUrl()).host;
@@ -60,6 +67,8 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           cancelHref={`/dashboard/events/${e.id}`}
           initialCover={initialCover}
           initialPreviewUrl={coverUrl(e.og_image_path)}
+          initialGallery={gallery}
+          hasReplies={(replies ?? 0) > 0}
           siteHost={siteHost}
         />
       </div>

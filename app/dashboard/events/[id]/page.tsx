@@ -24,7 +24,7 @@ const notices: Record<string, { tone: "success" | "error"; text: string }> = {
   draft: { tone: "success", text: "Your event is unpublished. Guests can no longer open the event page." },
   archived: { tone: "success", text: "Event archived. Its guest list and history are kept." },
   error: { tone: "error", text: "That change couldn't be saved. Only owners and admins can change an event." },
-  picture: { tone: "error", text: "Your event was saved, but the invitation picture couldn't be uploaded. Open Edit and add it again." },
+  picture: { tone: "error", text: "Your event was saved, but a picture couldn't be uploaded. Open Edit and add it again." },
 };
 
 export default async function EventPage({
