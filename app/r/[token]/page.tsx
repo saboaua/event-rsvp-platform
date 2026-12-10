@@ -11,11 +11,11 @@ import {
   Mail,
   MailWarning,
   MapPin,
-  Receipt,
   Ticket,
   Users,
 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
+import { VifolioLogo } from "@/components/vifolio-logo";
 import { Logo, buttonClass } from "@/components/ui";
 import { formatEventDate, formatShortDate, formatTimeRange } from "@/lib/events/datetime";
 import { loadRsvp, rsvpIsOpen } from "@/lib/rsvp/load";
@@ -278,8 +278,8 @@ export default async function RsvpPage({
               </span>
             </Link>
             <Link href="/vifolio" className="group flex flex-col rounded-3xl bg-slate-900 p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#2864D7] to-[#4F46E5]">
-                <Receipt size={20} />
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1.5">
+                <VifolioLogo className="h-auto w-full" alt="" />
               </span>
               <p className="mt-4 font-semibold">Every trip, receipt and bill, in one place</p>
               <p className="mt-1 flex-1 text-sm leading-6 text-slate-300">
