@@ -18,7 +18,7 @@ export function BottomNav({ unread }: { unread: number }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[var(--safe-bottom)] backdrop-blur sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[var(--safe-bottom)] backdrop-blur sm:hidden print:hidden"
     >
       <ul className="grid h-16 grid-cols-3">
         {tabs.map(({ href, label, Icon, active, primary, badge }) => (

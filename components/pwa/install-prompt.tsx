@@ -108,7 +108,7 @@ export function InstallPrompt() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="install-title"
-      className="animate-sheet-up fixed inset-x-3 bottom-[calc(4.75rem+var(--safe-bottom))] z-50 rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_20px_60px_rgba(23,32,51,0.22)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
+      className="animate-sheet-up fixed inset-x-3 print:hidden bottom-[calc(4.75rem+var(--safe-bottom))] z-50 rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_20px_60px_rgba(23,32,51,0.22)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
     >
       <button
         type="button"

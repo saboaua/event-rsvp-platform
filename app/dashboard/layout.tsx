@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white pt-[var(--safe-top)]">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white pt-[var(--safe-top)] print:hidden">
         {/* Solid background on purpose: backdrop-blur would trap the bell's fixed-position sheet inside the header. */}
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Logo href="/dashboard" />
@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </header>
 
       {/* Bottom padding keeps content clear of the phone tab bar. */}
-      <main className="mx-auto max-w-6xl px-4 pb-[calc(6rem+var(--safe-bottom))] pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-[calc(6rem+var(--safe-bottom))] pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 print:p-0">{children}</main>
 
       <BottomNav unread={feed.unread} />
       <InstallPrompt />

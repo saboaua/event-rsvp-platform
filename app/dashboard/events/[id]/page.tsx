@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { Archive, ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
+import { Archive, ArrowLeft, CalendarDays, ChevronRight, Clock, ExternalLink, MapPin, Pencil, RotateCcw, Send, Users } from "lucide-react";
 import { setEventStatus } from "../actions";
 import { Alert, buttonClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -118,23 +118,44 @@ export default async function EventPage({
         )}
       </div>
 
+      {/* Each count opens the guest list, filtered */}
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { label: "Accepted", value: counts.accepted, cls: "bg-blue-50 text-brand-700" },
-          { label: "Pending", value: counts.pending, cls: "bg-amber-50 text-amber-800" },
-          { label: "Declined", value: counts.declined, cls: "bg-slate-100 text-slate-700" },
+          { label: "Coming", value: counts.accepted, cls: "bg-blue-50 text-brand-700", status: "" },
+          { label: "Pending", value: counts.pending, cls: "bg-amber-50 text-amber-800", status: "pending" },
+          { label: "Can't go", value: counts.declined, cls: "bg-slate-100 text-slate-700", status: "declined" },
           {
             label: event.capacity ? `Headcount / ${event.capacity}` : "Headcount",
             value: counts.headcount,
             cls: "bg-white text-ink border border-slate-100",
+            status: "",
           },
         ].map((s) => (
-          <div key={s.label} className={`rounded-2xl p-5 ${s.cls}`}>
+          <Link
+            key={s.label}
+            href={`/dashboard/events/${event.id}/guests${s.status ? `?status=${s.status}` : ""}`}
+            className={`rounded-2xl p-5 transition hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.99] ${s.cls}`}
+          >
             <p className="text-xs font-medium opacity-80">{s.label}</p>
             <p className="mt-2 text-3xl font-semibold">{s.value}</p>
-          </div>
+          </Link>
         ))}
       </div>
+      <Link
+        href={`/dashboard/events/${event.id}/guests`}
+        className="mt-4 flex min-h-14 items-center justify-between rounded-2xl border border-slate-100 bg-white px-5 shadow-sm transition hover:border-slate-200"
+      >
+        <span className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-brand-600">
+            <Users size={18} />
+          </span>
+          <span>
+            <span className="block font-semibold text-ink">Guest list</span>
+            <span className="block text-xs text-muted">See who&apos;s coming, with their plus-ones</span>
+          </span>
+        </span>
+        <ChevronRight size={18} className="text-muted" />
+      </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
