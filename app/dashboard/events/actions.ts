@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { describeDbError, requireUser } from "@/lib/auth";
 import { applyCoverFromForm } from "@/lib/events/cover";
+import type { GalleryPhoto } from "@/lib/events/details";
+import { applyGalleryFromForm } from "@/lib/events/gallery";
 import {
   makeSlug,
   readEventForm,
@@ -53,7 +55,10 @@ export async function createEvent(_prev: EventFormState, formData: FormData): Pr
   }
   if (!eventId) return { error: "Could not create a unique link for this event. Please try again.", values };
 
-  const pictureError = await applyCoverFromForm(supabase, eventId, formData, null);
+  // Both always run; either can report a problem.
+  const coverError = await applyCoverFromForm(supabase, eventId, formData, null);
+  const galleryError = await applyGalleryFromForm(supabase, eventId, formData, []);
+  const pictureError = coverError ?? galleryError;
 
   revalidatePath("/dashboard");
   redirect(`/dashboard/events/${eventId}?created=1${pictureError ? "&picture=failed" : ""}`);
@@ -69,7 +74,7 @@ export async function updateEvent(eventId: string, _prev: EventFormState, formDa
 
   const { data: before } = await supabase
     .from("events")
-    .select("slug, cover_image_path, og_image_path")
+    .select("slug, cover_image_path, og_image_path, gallery")
     .eq("id", eventId)
     .maybeSingle();
   if (!before) return { error: "You don't have permission to edit this event.", values };
@@ -90,7 +95,10 @@ export async function updateEvent(eventId: string, _prev: EventFormState, formDa
   if (error) return { error: describeDbError(error), values };
   if (!data?.length) return { error: "You don't have permission to edit this event.", values };
 
-  const pictureError = await applyCoverFromForm(supabase, eventId, formData, before);
+  // Both always run; either can report a problem.
+  const coverError = await applyCoverFromForm(supabase, eventId, formData, before);
+  const galleryError = await applyGalleryFromForm(supabase, eventId, formData, (before.gallery ?? []) as GalleryPhoto[]);
+  const pictureError = coverError ?? galleryError;
 
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/events/${eventId}`);

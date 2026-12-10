@@ -7,7 +7,8 @@ import { Alert, inputClass } from "@/components/ui";
 import { describeDbError, requireUser } from "@/lib/auth";
 import { formatEventDate, formatShortDate } from "@/lib/events/datetime";
 import { getMyEvent } from "@/lib/events/queries";
-import { fullName, getGuestList, summarize, whatsappLink, type GuestRow, type GuestStatus } from "@/lib/guests";
+import { answerTotals, fullName, getGuestList, summarize, whatsappLink, type GuestRow, type GuestStatus } from "@/lib/guests";
+import { displayAnswer, questionsSchema, type RsvpQuestion } from "@/lib/events/details";
 
 export const metadata: Metadata = { title: "Guest list — Gather" };
 
@@ -54,6 +55,14 @@ export default async function GuestListPage({
 
   const { guests, error } = await getGuestList(supabase, event.id);
   const summary = summarize(guests);
+  const parsedQs = questionsSchema.safeParse(event.rsvp_questions ?? []);
+  const questions = (parsedQs.success ? parsedQs.data : []) as RsvpQuestion[];
+  const totals = answerTotals(guests, questions);
+  const answerLine = (answers: Record<string, string>, perPerson: boolean) =>
+    questions
+      .filter((q) => q.per_person === perPerson || (perPerson === false && !q.per_person))
+      .map((q) => ({ q, a: displayAnswer(q, answers[q.id]) }))
+      .filter((x) => x.a);
   const countFor = (t: Tab) => (t === "all" ? guests.length : guests.filter((g) => g.status === t).length);
 
   const rows = guests
@@ -112,6 +121,33 @@ export default async function GuestListPage({
               {event.capacity ? ` · ${Math.max(event.capacity - summary.coming, 0)} spots left` : ""}
             </p>
           </div>
+
+          {totals.length > 0 && summary.acceptedRsvps > 0 && (
+            <section aria-labelledby="answers-title" className="mt-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm print:shadow-none">
+              <h2 id="answers-title" className="font-semibold text-ink">Answers from people coming</h2>
+              <ul className="mt-3 space-y-3">
+                {totals.map(({ q, counts, answered, asked }) => (
+                  <li key={q.id}>
+                    <p className="text-sm font-medium text-ink">{q.label}</p>
+                    {counts.length > 0 ? (
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {counts.map((c) => (
+                          <span key={c.label} className="rounded-full bg-blue-50 px-3 py-1 text-sm text-brand-700">
+                            {c.label} <span className="font-semibold">{c.n}</span>
+                          </span>
+                        ))}
+                        {asked - answered > 0 && <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-muted">No answer {asked - answered}</span>}
+                      </div>
+                    ) : (
+                      <p className="mt-0.5 text-sm text-muted">
+                        {answered} of {asked} answered{answered > 0 ? " · see each guest below" : ""}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Tabs */}
           <nav aria-label="Filter guests" className="-mx-4 mt-6 overflow-x-auto px-4 print:hidden">
@@ -226,13 +262,36 @@ export default async function GuestListPage({
                           {g.status === "accepted" && g.plus_ones.length > 0 && (
                             <ul className="mt-1.5 space-y-0.5">
                               {g.plus_ones.map((p) => (
-                                <li key={p.id} className="flex items-center gap-1.5 text-sm text-ink">
-                                  <UserPlus size={13} className="shrink-0 text-muted" /> {fullName(p)}
+                                <li key={p.id} className="text-sm text-ink">
+                                  <span className="flex items-center gap-1.5">
+                                    <UserPlus size={13} className="shrink-0 text-muted" /> {fullName(p)}
+                                  </span>
+                                  {answerLine(p.answers, true).length > 0 && (
+                                    <span className="ml-5 block text-xs text-muted">
+                                      {answerLine(p.answers, true).map(({ q, a }) => `${q.label}${/[?:]$/.test(q.label) ? "" : ":"} ${a}`).join(" · ")}
+                                    </span>
+                                  )}
                                 </li>
                               ))}
                             </ul>
                           )}
 
+                          {g.status === "accepted" && Object.keys(g.answers).length > 0 && (
+                            <dl className="mt-2 space-y-0.5 rounded-lg bg-canvas px-3 py-2 text-xs">
+                              {questions
+                                .map((q) => ({ q, a: displayAnswer(q, g.answers[q.id]) }))
+                                .filter((x) => x.a)
+                                .map(({ q, a }) => (
+                                  <div key={q.id} className="flex flex-wrap gap-x-1.5">
+                                    <dt className="text-muted">
+                                      {q.per_person ? `${g.first_name} · ` : ""}
+                                      {q.label}{/[?:]$/.test(q.label) ? "" : ":"}
+                                    </dt>
+                                    <dd className="font-medium text-ink">{a}</dd>
+                                  </div>
+                                ))}
+                            </dl>
+                          )}
                           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
                             {g.confirmation_code && <span className="font-mono font-semibold text-ink/70">{g.confirmation_code}</span>}
                             {g.responded_at && <span>Replied {formatShortDate(g.responded_at, event.timezone)}</span>}

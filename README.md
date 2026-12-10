@@ -40,7 +40,7 @@ Open http://localhost:3000.
 ## Supabase setup
 1. Create a Supabase project.
 2. Open SQL Editor in the Supabase dashboard.
-3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql` and `003_public_rsvp.sql`). Migrations are safe to run more than once.
+3. Run `supabase/schema.sql`, then each file in `supabase/migrations/` in order (currently `002_notifications.sql` through `006_invite_details.sql`). Migrations are safe to run more than once.
 4. Copy the project URL and the publishable (or legacy anon) key into `.env.local`. If you connected Supabase to Vercel through the integration, Vercel already has these; just redeploy.
 5. In **Authentication → URL Configuration**, set **Site URL** to your app's address (e.g. `http://localhost:3000` or your Vercel URL) and add `<your-site>/auth/callback` to **Redirect URLs**, so the sign-up confirmation email returns to the app.
 6. Keep the service-role key server-side only. Never expose it with a `NEXT_PUBLIC_` prefix.
@@ -82,3 +82,10 @@ The current repository is a foundation, not a production-ready RSVP system. The 
 - Turn on "Check guests in with a QR ticket at the door" on an event to give every guest and plus-one a personal QR ticket.
 - Confirmation emails are sent with [Resend](https://resend.com): set `RESEND_API_KEY` and `EMAIL_FROM` (see `.env.example`), verify your domain in Resend, and redeploy. Without a key, RSVPs still work and the page tells the guest no email was sent.
 - Private links and tickets are never stored, only their SHA-256 hashes (`supabase/migrations/003_public_rsvp.sql`).
+
+## Invite details and RSVP questions
+Needs `supabase/migrations/006_invite_details.sql`.
+- Hosts can add a dress code, a program for the day, up to 8 gallery photos (shrunk in the browser to 1600px), and gift registry / music / website links.
+- Hosts can ask up to 8 questions (choice, yes/no or short text). A question can be required, and can be asked of every person including plus-ones (for example meal choice). The database checks the answers again (`rsvp_clean_answers`).
+- Answers appear on the guest's confirmation page, on the guest list per person, and as totals ("Fish 12, Chicken 5").
+- "Show who's coming" is off by default. When on, the invite shows first names and last initials only (`event_public_attendees`).

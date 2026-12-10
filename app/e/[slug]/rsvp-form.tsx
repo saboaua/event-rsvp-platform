@@ -6,6 +6,8 @@ import { PartyFields } from "@/components/rsvp/party-fields";
 import { SubmitButton } from "@/components/submit-button";
 import { Alert, Field, inputClass } from "@/components/ui";
 import type { RsvpFormState } from "@/lib/rsvp/types";
+import type { RsvpQuestion } from "@/lib/events/details";
+import { QuestionInput } from "@/components/rsvp/question-input";
 
 type Props = {
   action: (state: RsvpFormState, formData: FormData) => Promise<RsvpFormState>;
@@ -13,9 +15,10 @@ type Props = {
   maxPlusOnes: number;
   spotsLeft: number | null;
   requireTicket: boolean;
+  questions?: RsvpQuestion[];
 };
 
-export function RsvpForm({ action, allowPlusOnes, maxPlusOnes, spotsLeft, requireTicket }: Props) {
+export function RsvpForm({ action, allowPlusOnes, maxPlusOnes, spotsLeft, requireTicket, questions = [] }: Props) {
   const [state, formAction] = useActionState<RsvpFormState, FormData>(action, {});
   const v = state.values ?? {};
   // Hide a field's error as soon as the guest edits that field.
@@ -24,6 +27,7 @@ export function RsvpForm({ action, allowPlusOnes, maxPlusOnes, spotsLeft, requir
   const fe = Object.fromEntries(
     Object.entries(state.fieldErrors ?? {}).filter(([k]) => !edited.has(k) && !(k === "guests" && [...edited].some((n) => n.startsWith("guest_"))))
   ) as NonNullable<RsvpFormState["fieldErrors"]>;
+  const answerErrors = Object.fromEntries(Object.entries(state.answerErrors ?? {}).filter(([k]) => !edited.has(k)));
   const full = spotsLeft === 0;
   const [status, setStatus] = useState(v.status ?? "");
   useEffect(() => setStatus(v.status ?? ""), [v.status]);
@@ -97,9 +101,24 @@ export function RsvpForm({ action, allowPlusOnes, maxPlusOnes, spotsLeft, requir
         </Field>
       </div>
 
+      {status === "accepted" && questions.length > 0 && (
+        <div className="space-y-4 rounded-2xl bg-canvas p-4">
+          {questions.map((q) => (
+            <QuestionInput key={q.id} q={q} name={`q_${q.id}`} value={v.answers?.[q.id]} error={answerErrors[`q_${q.id}`]} />
+          ))}
+        </div>
+      )}
+
       {allowPlusOnes && maxGuests > 0 && status === "accepted" && (
         // Remount with what was sent back, so a failed submit keeps the names typed in.
-        <PartyFields key={JSON.stringify(v.guests ?? [])} max={maxGuests} initial={v.guests ?? []} error={fe.guests} />
+        <PartyFields
+          key={JSON.stringify(v.guests ?? [])}
+          max={maxGuests}
+          initial={v.guests ?? []}
+          error={fe.guests}
+          questions={questions.filter((q) => q.per_person)}
+          answerErrors={answerErrors}
+        />
       )}
 
       {/* Spam trap: hidden from people, filled in by bots. */}

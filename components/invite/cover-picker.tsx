@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { colorFromPixels } from "@/lib/events/design";
+import { MAX_INPUT_BYTES, attachFiles, decodeImage, encodeCanvas, formatBytes, isPictureFile, makeCanvas } from "@/lib/client/image";
 
 /*
  * Picks the invitation picture and shrinks it on the device before upload:
@@ -17,75 +18,25 @@ const COVER_MAX_BYTES = 900 * 1024;
 const OG_W = 1200;
 const OG_H = 630;
 const OG_MAX_BYTES = 280 * 1024;
-const INPUT_MAX_BYTES = 30 * 1024 * 1024;
 
 export type CoverValue = { url: string; width: number; height: number } | null;
 
 type Processed = { cover: File; og: File; width: number; height: number; url: string; originalBytes: number };
 
-async function decode(file: File): Promise<{ img: CanvasImageSource; width: number; height: number }> {
-  try {
-    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-    return { img: bmp, width: bmp.width, height: bmp.height };
-  } catch {
-    const url = URL.createObjectURL(file);
-    try {
-      const el = new Image();
-      el.src = url;
-      await el.decode();
-      return { img: el, width: el.naturalWidth, height: el.naturalHeight };
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-}
-
-function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
-  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
-}
-
-/** Smallest good-looking file under maxBytes: WebP if the browser can write it, else JPEG. */
-async function encode(canvas: HTMLCanvasElement, preferWebp: boolean, maxBytes: number) {
-  let type = preferWebp ? "image/webp" : "image/jpeg";
-  let last: Blob | null = null;
-  for (const q of [0.86, 0.8, 0.72, 0.64, 0.56, 0.48]) {
-    let blob = await toBlob(canvas, type, q);
-    if (blob && blob.type !== type) {
-      type = "image/jpeg"; // e.g. older Safari returns PNG for WebP
-      blob = await toBlob(canvas, type, q);
-    }
-    if (!blob) break;
-    last = blob;
-    if (blob.size <= maxBytes) return blob;
-  }
-  if (!last) throw new Error("encode failed");
-  return last;
-}
-
-function canvas(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d")!;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  return { c, ctx };
-}
-
 async function processFile(file: File): Promise<Processed & { color: string | null }> {
-  const { img, width, height } = await decode(file);
+  const { img, width, height, close } = await decodeImage(file);
   const scale = Math.min(1, COVER_MAX / Math.max(width, height));
   const w = Math.round(width * scale);
   const h = Math.round(height * scale);
 
   // Cover
-  const cov = canvas(w, h);
+  const cov = makeCanvas(w, h);
   cov.ctx.drawImage(img, 0, 0, w, h);
-  const coverBlob = await encode(cov.c, true, COVER_MAX_BYTES);
+  const coverBlob = await encodeCanvas(cov.c, true, COVER_MAX_BYTES);
 
   // Link preview, 1200×630. A wide photo is simply cropped; a tall or square invitation is shown whole
   // on a blurred, darkened copy of itself so no text on the card gets cut off.
-  const og = canvas(OG_W, OG_H);
+  const og = makeCanvas(OG_W, OG_H);
   const ratio = w / h;
   const coverFit = (iw: number, ih: number, bw: number, bh: number) => {
     const s = Math.max(bw / iw, bh / ih);
@@ -108,14 +59,14 @@ async function processFile(file: File): Promise<Processed & { color: string | nu
     og.ctx.shadowBlur = 30;
     og.ctx.drawImage(cov.c, (OG_W - dw) / 2, (OG_H - dh) / 2, dw, dh);
   }
-  const ogBlob = await encode(og.c, false, OG_MAX_BYTES);
+  const ogBlob = await encodeCanvas(og.c, false, OG_MAX_BYTES);
 
   // Color
-  const tiny = canvas(48, 48);
+  const tiny = makeCanvas(48, 48);
   tiny.ctx.drawImage(cov.c, 0, 0, 48, 48);
   const color = colorFromPixels(tiny.ctx.getImageData(0, 0, 48, 48).data);
 
-  if ("close" in img && typeof img.close === "function") img.close();
+  close();
 
   const coverExt = coverBlob.type === "image/webp" ? "webp" : "jpg";
   return {
@@ -127,17 +78,6 @@ async function processFile(file: File): Promise<Processed & { color: string | nu
     originalBytes: file.size,
     color,
   };
-}
-
-function kb(bytes: number) {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-function attach(input: HTMLInputElement | null, file: File | null) {
-  if (!input) return;
-  const dt = new DataTransfer();
-  if (file) dt.items.add(file);
-  input.files = dt.files;
 }
 
 export function CoverPicker({
@@ -163,18 +103,18 @@ export function CoverPicker({
   const ogRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    attach(coverRef.current, processed?.cover ?? null);
-    attach(ogRef.current, processed?.og ?? null);
+    attachFiles(coverRef.current, processed ? [processed.cover] : []);
+    attachFiles(ogRef.current, processed ? [processed.og] : []);
   }, [processed, resetKey]);
 
   async function handle(file: File | undefined) {
     if (!file) return;
     setError(null);
-    if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
+    if (!isPictureFile(file)) {
       setError("Choose a picture (JPG, PNG, WebP or a phone photo).");
       return;
     }
-    if (file.size > INPUT_MAX_BYTES) {
+    if (file.size > MAX_INPUT_BYTES) {
       setError("That picture is over 30 MB. Choose a smaller one.");
       return;
     }
@@ -230,7 +170,7 @@ export function CoverPicker({
             <p className="text-sm font-medium text-ink">{processed ? "New picture, saved when you save the event" : "Current picture"}</p>
             {processed && (
               <p className="mt-0.5 text-xs text-emerald-700">
-                Shrunk from {kb(processed.originalBytes)} to {kb(processed.cover.size)}
+                Shrunk from {formatBytes(processed.originalBytes)} to {formatBytes(processed.cover.size)}
               </p>
             )}
             <div className="mt-3 flex flex-wrap gap-2">

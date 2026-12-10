@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays, Clock, Gift, Globe, Link as LinkIcon, MapPin, Music, Shirt } from "lucide-react";
 import { Logo, buttonClass } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
@@ -11,6 +11,8 @@ import { accentTint, coverUrl, isFont, isLayout, readableAccent, type CoverLayou
 import { titleFontClass } from "@/lib/fonts";
 import { getSiteUrl } from "@/lib/site-url";
 import { InviteHero } from "@/components/invite/invite-hero";
+import { GalleryViewer } from "@/components/invite/gallery-viewer";
+import { linkLabel, type EventLink, type GalleryPhoto, type RsvpQuestion, type ScheduleItem } from "@/lib/events/details";
 import { submitRsvp } from "./actions";
 import { RsvpForm } from "./rsvp-form";
 
@@ -55,6 +57,16 @@ const DEFAULT_DESIGN: Design = {
   title_font: "modern",
   preview_show_location: true,
 };
+type Details = {
+  dress_code: string | null;
+  schedule: ScheduleItem[];
+  links: EventLink[];
+  gallery: GalleryPhoto[];
+  rsvp_questions: RsvpQuestion[];
+};
+const NO_DETAILS: Details = { dress_code: null, schedule: [], links: [], gallery: [], rsvp_questions: [] };
+const DETAIL_COLUMNS = "dress_code, schedule, links, gallery, rsvp_questions";
+
 const DESIGN_COLUMNS = "cover_image_path, og_image_path, cover_width, cover_height, cover_layout, theme_color, title_font, preview_show_location";
 
 const getPublishedEvent = cache(async (slug: string) => {
@@ -74,17 +86,23 @@ const getPublishedEvent = cache(async (slug: string) => {
 
   // require_ticket and the RSVP functions come from migration 003, the design from 004;
   // until those have been run the page still works with defaults.
-  const [ticket, spots, design] = await Promise.all([
+  // Phase 2 details (dress code, program, links, gallery, questions) come from migration 006.
+  const [ticket, spots, design, more, attendees] = await Promise.all([
     supabase.from("events").select("require_ticket").eq("slug", slug).maybeSingle(),
     supabase.rpc("event_spots_left", { p_slug: slug }),
     supabase.from("events").select(DESIGN_COLUMNS).eq("slug", slug).maybeSingle(),
+    supabase.from("events").select(DETAIL_COLUMNS).eq("slug", slug).maybeSingle(),
+    supabase.rpc("event_public_attendees", { p_slug: slug }),
   ]);
+  const extra = (more.error || !more.data ? NO_DETAILS : { ...NO_DETAILS, ...(more.data as Partial<Details>) }) as Details;
   const d = (design.error ? DEFAULT_DESIGN : { ...DEFAULT_DESIGN, ...(design.data as Partial<Design>) }) as Design;
   return {
     event: { ...(data as Omit<PublicEvent, "require_ticket">), require_ticket: Boolean(ticket.data?.require_ticket) } as PublicEvent,
     design: { ...d, cover_layout: isLayout(d.cover_layout) ? d.cover_layout : "overlay", title_font: isFont(d.title_font) ? d.title_font : "modern" } as Design,
     spotsLeft: (spots.data as number | null) ?? null,
     rsvpReady: !ticket.error && !spots.error,
+    details: extra,
+    attendees: (attendees.error ? null : (attendees.data as { count: number; names: string[] } | null)) ?? null,
   };
 });
 
@@ -132,7 +150,8 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
   const found = await getPublishedEvent(slug);
   if (!found) notFound();
   if ("redirectTo" in found) permanentRedirect(`/e/${found.redirectTo}`);
-  const { event, design, spotsLeft, rsvpReady } = found;
+  const { event, design, spotsLeft, rsvpReady, details, attendees } = found;
+  const photos = details.gallery.map((g) => ({ url: coverUrl(g.path) ?? "", w: g.w, h: g.h })).filter((g) => g.url);
   const accent = readableAccent(design.theme_color);
   const cover = coverUrl(design.cover_image_path);
   const showRsvpButton = rsvpReady && !eventPassedCheck(event) && !(event.rsvp_deadline && new Date(event.rsvp_deadline) < new Date());
@@ -216,8 +235,76 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
               </div>
             )}
 
+            {details.dress_code && (
+              <div className="flex gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-600">
+                  <Shirt size={20} />
+                </span>
+                <div>
+                  <p className="font-semibold text-ink">Dress code</p>
+                  <p className="text-sm text-muted">{details.dress_code}</p>
+                </div>
+              </div>
+            )}
+
             {event.description && (
               <p className="whitespace-pre-line border-t border-slate-100 pt-6 leading-7 text-ink">{event.description}</p>
+            )}
+
+            {details.schedule.length > 0 && (
+              <section aria-labelledby="program-title" className="border-t border-slate-100 pt-6">
+                <h2 id="program-title" className="font-semibold text-ink">Program</h2>
+                <ol className="mt-4 space-y-0">
+                  {details.schedule.map((item, i) => (
+                    <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
+                      {i < details.schedule.length - 1 && <span className="absolute left-[5px] top-4 h-full w-px bg-slate-200" aria-hidden />}
+                      <span className="relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full border-2 border-white bg-brand-600 ring-1 ring-slate-200" aria-hidden />
+                      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                        {item.time && <span className="w-20 shrink-0 text-sm font-semibold tabular-nums text-brand-600">{item.time}</span>}
+                        <span className="text-ink">{item.title}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {photos.length > 0 && (
+              <section aria-label="Photos" className="border-t border-slate-100 pt-6">
+                <GalleryViewer photos={photos} title={event.title} />
+              </section>
+            )}
+
+            {details.links.length > 0 && (
+              <div className="flex flex-wrap gap-2.5 border-t border-slate-100 pt-6">
+                {details.links.map((l, i) => {
+                  const Icon = l.kind === "registry" ? Gift : l.kind === "music" ? Music : l.kind === "website" ? Globe : LinkIcon;
+                  return (
+                    <a key={i} href={l.url} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
+                      <Icon size={16} className="text-brand-600" /> {linkLabel(l)}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+
+            {attendees && attendees.count > 0 && (
+              <section aria-labelledby="coming-title" className="border-t border-slate-100 pt-6">
+                <h2 id="coming-title" className="font-semibold text-ink">
+                  {attendees.count} {attendees.count === 1 ? "person is" : "people are"} coming
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {attendees.names.slice(0, 24).map((n, i) => (
+                    <li key={i} className="flex items-center gap-2 rounded-full bg-canvas py-1 pl-1 pr-3 text-sm text-ink">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-600" aria-hidden>
+                        {n.slice(0, 1).toUpperCase()}
+                      </span>
+                      {n}
+                    </li>
+                  ))}
+                  {attendees.count > 24 && <li className="self-center text-sm text-muted">and {attendees.count - 24} more</li>}
+                </ul>
+              </section>
             )}
 
             {eventPassed ? (
@@ -237,6 +324,7 @@ export default async function PublicEventPage({ params }: { params: Promise<{ sl
                   maxPlusOnes={event.max_plus_ones}
                   spotsLeft={spotsLeft}
                   requireTicket={event.require_ticket}
+                  questions={details.rsvp_questions}
                 />
               </div>
             )}
