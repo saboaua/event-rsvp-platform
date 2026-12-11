@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Log in — Gather" };
 const errorMessages: Record<string, string> = {
   link_expired:
     "That email link has expired or was already used. If you already confirmed your email, just log in below. Otherwise, sign up again to get a new link.",
+  disabled: "This account has been disabled. Contact Gather support if you think this is a mistake.",
   confirm_failed: "That confirmation link is invalid or has expired. Log in to request a new one, or sign up again.",
 };
 

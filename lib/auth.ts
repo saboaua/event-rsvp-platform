@@ -35,6 +35,7 @@ export function isMissingSchema(error: { code?: string; message: string } | null
     error.code === "42703" ||
     error.code === "PGRST205" ||
     error.code === "PGRST204" ||
+    error.code === "PGRST202" ||
     /relation .* does not exist|could not find the table|schema cache/i.test(error.message)
   );
 }
@@ -46,6 +47,9 @@ export function describeDbError(error: { code?: string; message: string }) {
   }
   if (error.code === "23503") {
     return "Your account profile is missing. Run supabase/schema.sql (it creates profiles for existing users), then try again.";
+  }
+  if (error.message.includes("EVENT_HIDDEN")) {
+    return "Gather has hidden this event, so it can't be published. Contact Gather support if you think this is a mistake.";
   }
   if (error.code === "42501") {
     return "You don't have permission to do that for this event.";

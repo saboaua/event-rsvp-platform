@@ -1,4 +1,6 @@
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { logOut } from "@/app/(auth)/actions";
 import { BottomNav } from "@/components/bottom-nav";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -7,13 +9,23 @@ import { RefreshOnFocus } from "@/components/refresh-on-focus";
 import { Logo } from "@/components/ui";
 import { displayName, requireUser } from "@/lib/auth";
 import { getNotifications } from "@/lib/notifications";
+import { isSiteAdmin } from "@/lib/admin";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser();
-  const [{ data: profile }, feed] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+  const [profileRes, feed, admin] = await Promise.all([
+    supabase.from("profiles").select("full_name, disabled_at").eq("id", user.id).maybeSingle(),
     getNotifications(supabase, user.id, 15),
+    isSiteAdmin(supabase),
   ]);
+  // Before migration 007 there's no disabled_at column: fall back to the name only.
+  const { data: profile } = profileRes.error
+    ? await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle()
+    : profileRes;
+  if (profile && "disabled_at" in profile && profile.disabled_at) {
+    // A disabled account whose session hasn't expired yet: log it out.
+    redirect("/auth/disabled");
+  }
   const name = displayName(user, profile?.full_name);
   const now = Date.now();
 
@@ -25,6 +37,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Logo href="/dashboard" />
           <div className="flex items-center gap-1 sm:gap-3">
             <span className="hidden max-w-[14rem] truncate text-sm text-muted md:block">{name}</span>
+            {admin && (
+              <Link
+                href="/dashboard/admin"
+                aria-label="Gather admin"
+                className="flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink transition hover:bg-slate-100"
+              >
+                <ShieldCheck size={18} /> <span className="hidden sm:inline">Admin</span>
+              </Link>
+            )}
             <NotificationBell feed={feed} now={now} />
             <form action={logOut}>
               <button

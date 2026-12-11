@@ -68,6 +68,9 @@ export type EventRow = {
   rsvp_questions?: RsvpQuestion[];
   created_at: string;
   updated_at: string;
+  /** Set by a Gather admin (migration 007). */
+  hidden_at?: string | null;
+  hidden_reason?: string | null;
 };
 
 /** Raw text values from the form, echoed back so the form keeps what the user typed. */
